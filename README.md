@@ -48,16 +48,18 @@ https://YOUR-SITE.netlify.app/#from-208
 https://YOUR-SITE.netlify.app/#from-208-to-101
 ```
 
-## Adding the real floor plan
+## Campus layout and adding the real rooms
 
-Open `js/app.js` and edit the `PLAN` object near the top. Each floor has a north side (`n`) and a south side (`s`) of a central corridor. Each side holds 10 slots, and each slot is 6 m wide:
+The campus is defined at the top of `js/app.js`. Coordinates are in metres: **x** runs along the long main building, from its north-west end (x=0) to the south-east end near the main gate (x=150), and **z** runs across it (north-east is negative, the wings are positive).
 
-```js
-[slots, 'room number', 'Name', 'type', 'extra search words']
-```
+- `BLD`: the buildings (name, Uzbek name, room-number prefix, floors, search words).
+- `BLOCKS`: the building parts. The Economics building is the long main block `eS` (3 floors) plus four wings `w1`–`w4` (2 floors). Then IBKT (`ib`), ARM (`ir`), the cafeteria (`cf`) and the dormitory (`dm`, outside only).
+- Each block has a corridor down the middle and two bands of rooms: `lo` and `hi`, listed from the block's start to its end. Each band is a function of the floor, returning a list of:
+  - `rm(length, type, 'Name', 'search words')`: a room. Type is one of `class`, `lab`, `office`, `library`, `food`, `hall`, `wc`, `service`.
+  - `st()`: a staircase, 9 m long.
+  - `op(length)`: an open area, where a wing joins the corridor.
+  - `lob(length, 'entrance name')`: an entrance hall with an outside door.
+- The lengths in a band must add up to the block's length. Rooms are numbered automatically (E-101…, wings E1-101…, IBKT K-101…).
+- The outdoor paths from the main gate are the `OUT` list and the links below it.
 
-- `slots`: how many 6 m slots the room takes (a value of 2 makes a 12 m room)
-- `type`: one of `class`, `lab`, `office`, `library`, `food`, `hall`, `wc`, `service`, `entrance`, `stairs`. This controls the furniture, the floor material and the colour.
-- Extra search words can be in Uzbek or Russian, for example `'kutubxona biblioteka'`.
-
-The slots on each side must add up to 10. The 3D model, the 2D map, search and routing all update from this one list.
+The 3D campus, the 2D plan, search, routing and directions all update from this data. Floors of IBKT (3), the dormitory (5), ARM (2) and the cafeteria (1), and every room, are sample values until the real plans are added.
