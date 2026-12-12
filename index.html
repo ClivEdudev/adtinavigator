@@ -12,7 +12,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="vendor/three.min.js" as="script">
-<link rel="stylesheet" href="css/style.css?v=11">
+<link rel="stylesheet" href="css/style.css?v=12">
 <script>try{var t=localStorage.getItem('adti-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -30,9 +30,12 @@
   </div>
   <p id="status" hidden></p>
   <div id="acts">
+    <button id="locate" class="btn gpsb" type="button" aria-label="Show my location" title="Show my location (GPS)" aria-pressed="false"></button>
     <button id="reset" class="btn">Reset view</button>
+    <button id="inout" class="btn" type="button" hidden>Go inside</button>
     <button id="walk" class="btn pri">Walk me there</button>
   </div>
+  <div id="guide" hidden aria-live="polite"><i></i><span></span></div>
   <p id="hint">Drag to rotate · scroll or pinch to zoom · tap any room to go there</p>
   <div id="loader" role="status" aria-live="polite">
     <svg class="lm" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 54h48M12 54V26l20-12 20 12v28M20 54V32M28 54V32M36 54V32M44 54V32M10 26h44"/></svg>
@@ -62,6 +65,17 @@
     </div>
     <button id="share" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><span>Copy link to this route</span></button>
   </div>
+  <section id="gps" hidden aria-live="polite">
+    <div class="gtop"><i></i><b id="gpst">Finding you…</b></div>
+    <span id="gpss"></span>
+    <div class="gact">
+      <button type="button" id="gfrom">Start from here</button>
+      <button type="button" id="gfollow" aria-pressed="false">Follow me</button>
+      <label id="gfloorw" hidden>Floor <select id="gfloor"><option>1</option><option>2</option><option>3</option></select></label>
+      <button type="button" id="gfix">I'm at the main gate</button>
+      <button type="button" id="goff">Turn off</button>
+    </div>
+  </section>
   <div id="chips" aria-label="Quick destinations"></div>
   <section id="sum" aria-live="polite"></section>
   <section id="hrs" hidden aria-live="polite"></section>
@@ -70,7 +84,7 @@
   <p class="foot"><a href="editor.html">Room details editor</a> · fill in the real rooms of every building.</p>
 </aside>
 
-<script src="js/geo.js?v=11"></script>
-<script src="js/app.js?v=11"></script>
+<script src="js/geo.js?v=12"></script>
+<script src="js/app.js?v=12"></script>
 </body>
 </html>

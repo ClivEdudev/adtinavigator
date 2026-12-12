@@ -55,6 +55,14 @@ https://YOUR-SITE.netlify.app/#from-r-e-208-to-r-e-101
 
 The layout follows the satellite view: the Economics building (main corridor, four long wings towards Prospekt Babura and a courtyard block towards the stadium), IBKT along Prospekt Babura next to the main gate, the two dormitory buildings behind IBKT, ARM, the cafeteria with its garden, the accounting building (Buxgalteriya) by the stadium, the stadium itself, and the new dormitory that is being built. Sizes were measured from the satellite picture (about ±3 m) and can be corrected from the official plan in `js/geo.js`.
 
+## Outside, inside and GPS
+
+- Each building tab opens on the **outside** view (roofs, facades, solar panels). Picking a room, tapping **Go inside**, choosing a floor or walking through the door lifts the roof and shows the **inside**.
+- Inside, rooms that don't matter for the route are frosted over, so the route, the stairs and the destination stand out. Room numbers are shown only along the way.
+- **Walk me there** follows the walker with the camera, shows each instruction at the top, changes floors as the walker climbs the stairs, and goes inside at the door.
+- The **location button** (or "My location (GPS)" in From) shows a live blue dot. "Start from here" routes from it; inside a building, pick the floor because GPS can't tell it. If the dot is off, stand at the main gate and tap "I'm at the main gate" to correct it on that device. The campus position is set by `GEOREF` in `js/geo.js`.
+- In the Economics building, rooms are only on the north side of the main corridor and on the west side of each wing; the other side is the corridor (`single: 'lo'` in `js/geo.js`).
+
 ## Filling in the real rooms
 
 Use the room details editor: `/editor.html` on this site, or the separate editor site (its own zip, `adti-editor-site`). Both do the same thing:

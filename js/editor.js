@@ -16,7 +16,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
 
 (async function boot() {
   if (!window.ADTI_GEO && !SAME) { try { await loadScript(MAIN + '/js/geo.js?d=' + new Date().toISOString().slice(0, 10)) } catch (e) { } }
-  if (!window.ADTI_GEO) { try { await loadScript('js/geo.js?v=11') } catch (e) { } }
+  if (!window.ADTI_GEO) { try { await loadScript('js/geo.js?v=12') } catch (e) { } }
   if (!window.ADTI_GEO) { $('#card').innerHTML = '<h2>The building shapes could not load</h2><p class="help">Check your connection and reload the page.</p>'; return; }
   init();
 })();
@@ -56,7 +56,7 @@ document.addEventListener('keydown', e => {
 
 /* ---------- keep the data in step with the floors and the fixed staircases ---------- */
 function normalize() {
-  D.blocks = D.blocks || {}; D.hours = D.hours || {}; D.version = Math.max(3, D.version || 0);
+  D.blocks = D.blocks || {}; D.hours = D.hours || {}; D.version = Math.max(4, D.version || 0);
   for (const b of HB) if (!D.hours[b]) D.hours[b] = clone(DEFAULT_HOURS);
   for (const blk of EDIT) {
     const B = D.blocks[blk.id] || (D.blocks[blk.id] = { floors: 1, levels: {} });
@@ -66,7 +66,7 @@ function normalize() {
       if (!B.levels[f]) B.levels[f] = B.levels[f - 1] ? copyLevel(blk, B.levels[f - 1], f - 1, f) : {};
       const L = B.levels[f];
       if (blk.open) { L.rooms = L.rooms || []; continue; }
-      for (const side of ['lo', 'hi']) {
+      for (const side of GEO.roomSides(blk)) {
         const { segs } = GEO.segments(blk, f, side, D);
         const cur = L[side] || [];
         if (cur.length === segs.length) continue;
@@ -84,12 +84,12 @@ function numFloor(num, from, to) {
 }
 function copyLevel(blk, L, from, to) {
   const c = clone(L), fix = l => l.forEach(r => r.num = numFloor(r.num, from, to));
-  if (blk.open) fix(c.rooms || []); else ['lo', 'hi'].forEach(s => (c[s] || []).forEach(fix));
+  if (blk.open) fix(c.rooms || []); else GEO.roomSides(blk).forEach(s => (c[s] || []).forEach(fix));
   return c;
 }
 function buildQ() {
   Q = [{ k: 'floors', key: 'floors' }, { k: 'hours', key: 'hours' }];
-  for (const blk of EDIT) { const n = D.blocks[blk.id].floors; for (let f = 1; f <= n; f++) for (const side of blk.open ? ['all'] : ['lo', 'hi']) Q.push({ k: 'side', blk, f, side, key: `${blk.id}:${f}:${side}` }); }
+  for (const blk of EDIT) { const n = D.blocks[blk.id].floors; for (let f = 1; f <= n; f++) for (const side of GEO.roomSides(blk)) Q.push({ k: 'side', blk, f, side, key: `${blk.id}:${f}:${side}` }); }
   Q.push({ k: 'review', key: 'review' });
   if (qi >= Q.length) qi = Q.length - 1;
 }
@@ -99,7 +99,7 @@ function* allRooms(data) {
   const src = data || D;
   for (const blk of EDIT) { const B = src.blocks[blk.id]; if (!B) continue;
     for (let f = 1; f <= B.floors; f++) { const L = B.levels[f]; if (!L) continue;
-      for (const side of blk.open ? ['all'] : ['lo', 'hi']) { const lists = blk.open ? [L.rooms || []] : (L[side] || []);
+      for (const side of GEO.roomSides(blk)) { const lists = blk.open ? [L.rooms || []] : (L[side] || []);
         for (let si = 0; si < lists.length; si++) for (let ri = 0; ri < lists[si].length; ri++) yield { blk, f, side, si, ri, r: lists[si][ri] }; } } }
 }
 const where = x => `${blkTitle(x.blk)} · floor ${x.f}${x.side === 'all' ? '' : ' · ' + sideShort(x.blk, x.side)}`;
@@ -142,9 +142,9 @@ function plan(blk, f, side) {
   let h = '';
   for (const b of blocks) if (b !== blk && f <= D.blocks[b.id].floors) h += rect(b, b.a0, b.a1, b.c0, b.c1, 'blk');
   h += rect(blk, blk.a0, blk.a1, blk.c0, blk.c1, 'cur');
-  const mid = (blk.c0 + blk.c1) / 2, cLo = mid - 1.5, cHi = mid + 1.5;
+  const CR = GEO.corr(blk), cLo = CR.c0, cHi = CR.c1;
   if (!blk.open) h += rect(blk, blk.a0, blk.a1, cLo, cHi, 'cor');
-  for (const sd of blk.open ? ['all'] : ['lo', 'hi']) {
+  for (const sd of GEO.roomSides(blk)) {
     const cA = sd === 'all' || sd === 'lo' ? blk.c0 : cHi, cB = sd === 'all' ? blk.c1 : sd === 'lo' ? cLo : blk.c1;
     for (const t of GEO.tokens(blk, f, sd, D)) {
       const cls = t.k === 'stairs' ? 'st' : t.k === 'open' ? 'op' : 'rm' + (sd === side ? ' on' : '');
@@ -279,7 +279,7 @@ function issues() {
   for (const x of allRooms()) { if (!x.r.n) continue; const k = (x.r.num || '').trim().toLowerCase(); if (k) (nums[k] = nums[k] || []).push(x); }
   const qOf = x => Q.findIndex(q => q.key === `${x.blk.id}:${x.f}:${x.side}`);
   for (const k in nums) if (nums[k].length > 1) out.push({ t: `Room number “${k.toUpperCase()}” is used ${nums[k].length} times.`, q: qOf(nums[k][1]), at: nums[k][1] });
-  for (const id of ['ib', 'ir', 'bx']) { const blk = EDIT.find(b => b.id === id); const has = ['lo', 'hi'].some(s => listsOf(blk, 1, s).some(l => l.some(r => r.t === 'entrance')));
+  for (const id of ['ib', 'ir', 'bx']) { const blk = EDIT.find(b => b.id === id); const has = GEO.roomSides(blk).some(s => listsOf(blk, 1, s).some(l => l.some(r => r.t === 'entrance')));
     if (!has) out.push({ t: `The ${BLD[blk.b].short} building has no entrance hall on floor 1, so routes can't enter it from outside.`, q: Q.findIndex(q => q.key === `${id}:1:lo`) }); }
   for (const b of HB) { const h = D.hours[b]; if (!h || !h.days.length || !h.o || !h.c) out.push({ t: `${BLD[b].name} has no opening hours, so its offices show no hours.`, q: 1 }); }
   const unnum = [...allRooms()].filter(x => x.r.n && !x.r.num && !['wc', 'entrance', 'service'].includes(x.r.t));
@@ -606,7 +606,7 @@ async function fetchPublished() { const r = await fetch(mainUrl('data/campus.jso
   try { const d = store.get(KEY); if (d) D = JSON.parse(d); } catch (e) { D = null; }
   try { PUB = await fetchPublished(); } catch (e) { PUB = null; }
   /* drafts made for the old campus layout (before version 3) are set aside, not mixed into the new buildings */
-  if (D && (D.version || 0) < 3 && PUB) { store.set(KEY + '-old', JSON.stringify(D)); D = null; store.del(DONE_KEY); store.del(POS_KEY); }
+  if (D && (D.version || 0) < 4 && PUB) { store.set(KEY + '-old', JSON.stringify(D)); D = null; store.del(DONE_KEY); store.del(POS_KEY); }
   if (!D) { if (!PUB) { card.innerHTML = `<h2>The room data could not load</h2><p class="help">The editor reads the rooms from ${esc(SAME ? 'this site' : MAIN)}. Check your connection and reload.</p>`; return; } D = clone(PUB); }
   try { done = new Set(JSON.parse(store.get(DONE_KEY) || '[]')); } catch (e) { done = new Set(); }
   normalize(); buildQ(); undoBtns();

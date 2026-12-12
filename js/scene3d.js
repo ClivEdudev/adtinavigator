@@ -99,6 +99,20 @@ window.ADTI_init3D = function (A) {
         x.fillStyle = 'rgba(40,15,10,.35)'; x.fillRect(0, r * 16 + 14, n, 2);
       }
     }),
+    metal: canvasTex(256, 256, (x, n) => {
+      x.fillStyle = '#8c949d'; x.fillRect(0, 0, n, n);
+      for (let c = 0; c < n; c += 16) { x.fillStyle = 'rgba(255,255,255,.16)'; x.fillRect(c, 0, 3, n); x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(c + 12, 0, 3, n); }
+      noise(x, n, 900, 'rgba(0,0,0,.06)', 'rgba(255,255,255,.06)');
+    }),
+    solar: canvasTex(256, 256, (x, n) => {
+      x.fillStyle = '#c9ced6'; x.fillRect(0, 0, n, n);
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 2; c++) {
+        const X = c * 128 + 4, Y = r * 64 + 4; x.fillStyle = '#1d2b45'; x.fillRect(X, Y, 120, 56);
+        x.strokeStyle = 'rgba(140,170,220,.35)'; x.lineWidth = 1;
+        for (let k = 1; k < 6; k++) { x.beginPath(); x.moveTo(X + k * 20, Y); x.lineTo(X + k * 20, Y + 56); x.stroke(); }
+        for (let k = 1; k < 3; k++) { x.beginPath(); x.moveTo(X, Y + k * 19); x.lineTo(X + 120, Y + k * 19); x.stroke(); }
+      }
+    }),
     pitch: canvasTex(512, 512, (x, n) => {
       for (let i = 0; i < 10; i++) { x.fillStyle = i % 2 ? '#3f8f3a' : '#4a9c43'; x.fillRect(i * n / 10, 0, n / 10, n); }
       x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 5;
@@ -147,6 +161,8 @@ window.ADTI_init3D = function (A) {
     floorWood: std(0xffffff, { r: .6, map: TEX.wood, e: .5 }), floorTile: std(0xffffff, { r: .35, map: TEX.tile, e: .6 }),
     floorCarpet: std(0xffffff, { r: 1, map: TEX.carpet }), floorVinyl: std(0xffffff, { r: .5, map: TEX.vinyl }),
     paving: std(0xffffff, { r: .95, map: TEX.paving }), yard: std(0xffffff, { r: .95, map: TEX.yard }), grass: std(0xffffff, { r: 1, map: TEX.grass }),
+    roofTile: std(0xffffff, { r: .78, map: TEX.roof }), roofMetal: std(0xffffff, { r: .5, m: .35, map: TEX.metal, e: .9 }),
+    roofFlat: std(0x9aa0a8, { r: .95 }), gable: std(0xe9dcc9, { r: .9, e: .5 }), solar: std(0xffffff, { r: .2, m: .45, map: TEX.solar, e: 1.2 }), gutter: std(0x6f767f, { r: .4, m: .6 }),
     asphalt: std(0xffffff, { r: .95, map: TEX.asphalt }), dirt: std(0xffffff, { r: 1, map: TEX.dirt }), ground: std(0xb9c3cc, { r: 1 })
   };
   const NOCAST = new Set(['glass', 'pane', 'rail', 'rug', 'line', 'curb', 'mirror']);
@@ -290,7 +306,7 @@ window.ADTI_init3D = function (A) {
     for (const x of blk.anchors || []) if (x.k === 'wing' && (x.side === 'lo' ? 'c0' : 'c1') === key) { const w = BLOCKS.find(b => b.id === x.w); if (w && f <= w.floors) g.push([x.a0, x.a1, 'open']); }
     if (f === 1) {
       for (const d of DOORS) if (d.blk === blk && d.side !== 'end' && (d.side === 'lo' ? 'c0' : 'c1') === key) g.push([d.a - 1.3, d.a + 1.3, 'door']);
-      if (blk.id === 'eS' && key === 'a1') g.push([5.2, 7.8, 'door']);
+      if (blk.id === 'eS' && key === 'a1') { const cm = window.ADTI_GEO.corr(blk).mid; g.push([cm - 1.3, cm + 1.3, 'door']); }
     }
     return g.sort((p, q) => p[0] - q[0]);
   }
@@ -363,7 +379,7 @@ window.ADTI_init3D = function (A) {
           });
           continue;
         }
-        const mid = (blk.c0 + blk.c1) / 2, cLo = mid - A.CW / 2, cHi = mid + A.CW / 2;
+        const CR = window.ADTI_GEO.corr(blk), cLo = CR.c0, cHi = CR.c1;
         slabAC(blk.a0, blk.a1, cLo, cHi); add('floorTile', AC(blk, blk.a0, blk.a1, cLo, cHi));
         const slots = SLOTS.filter(s => s.blk === blk && s.f === f);
         for (const side of ['lo', 'hi']) {
@@ -430,14 +446,124 @@ window.ADTI_init3D = function (A) {
       for (const [x0, x1, z0, z1] of [[12, 22, 13, 48], [34, 46, 13, 48], [58, 71, 13, 48], [66, 88, -20, 0]]) { flat(env, [[x0, x1, z0 + 1, z1 - .5]], GY + .02, 'grass', 4); for (let x = x0 + 3; x < x1 - 2; x += 6) for (let z = z0 + 4; z < z1 - 2; z += 7) tree(x + (tr() - .5) * 2, z + (tr() - .5) * 2, .8 + tr() * .3); }
     }
     e.build(env);
-    root.traverse(o => { if (o.isMesh) o.matrixAutoUpdate = o.matrixAutoUpdate; });
-    return { bid, root, fl, box, pick };
+    const roof = buildRoof(bid, blocks); root.add(roof);
+    const top = blocks.reduce((m, b) => Math.max(m, b.floors * EX + .35 + roofH(bid, b)), 0);
+    box.max.y = Math.max(box.max.y, top);
+    const frost = buildFrost(bid, fl);
+    return { bid, root, fl, box, pick, roof, top, frost };
+  }
+
+  /* ---------- outside: real roofs (red tiles on Economics, metal sheets elsewhere, solar panels where the satellite shows them) ---------- */
+  const ROOF = { eco: { mat: 'roofTile', solar: ['eS'] }, ibkt: { mat: 'roofMetal', solar: ['ib'] }, irc: { mat: 'roofMetal' }, acc: { mat: 'roofMetal' }, cafe: { flat: true } };
+  const ROOFM = ['roofTile', 'roofMetal', 'roofFlat', 'solar', 'gable', 'gutter'];
+  const roofH = (bid, b) => (ROOF[bid] || {}).flat ? .3 : Math.min(4.2, (b.c1 - b.c0 + 1.2) * .28);
+  function triGeo(pos, uv) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); return g; }
+  function buildRoof(bid, blocks) {
+    const g = new THREE.Group(), st = ROOF[bid] || { mat: 'roofMetal' }, b = batch();
+    const slopes = [], sUV = [], gab = [], gUV = [], sol = [], solUV = [];
+    for (const blk of blocks) {
+      const y = blk.floors * EX + .35, o = .6;
+      if (st.flat) {
+        const r = AC(blk, blk.a0 - .2, blk.a1 + .2, blk.c0 - .2, blk.c1 + .2);
+        b.box('roofFlat', r[0], r[1], y - .1, y + .15, r[2], r[3]);
+        for (const [a0, a1, c0, c1] of [[blk.a0 - .2, blk.a1 + .2, blk.c0 - .2, blk.c0 + .15], [blk.a0 - .2, blk.a1 + .2, blk.c1 - .15, blk.c1 + .2], [blk.a0 - .2, blk.a0 + .15, blk.c0, blk.c1], [blk.a1 - .15, blk.a1 + .2, blk.c0, blk.c1]]) { const q = AC(blk, a0, a1, c0, c1); b.box('gutter', q[0], q[1], y, y + .7, q[2], q[3]); }
+        continue;
+      }
+      const h = roofH(bid, blk), a0 = blk.a0 - o, a1 = blk.a1 + o, c0 = blk.c0 - o, c1 = blk.c1 + o, cm = (blk.c0 + blk.c1) / 2;
+      const P = (a, c, yy) => { const p = toXZ(blk, a, c); return [p.x, yy, p.z]; };
+      const E00 = P(a0, c0, y), E10 = P(a1, c0, y), E01 = P(a0, c1, y), E11 = P(a1, c1, y), R0 = P(a0, cm, y + h), R1 = P(a1, cm, y + h);
+      const sl = Math.hypot(h, (c1 - c0) / 2), T = 3.5;
+      const tri = (arr, uvs, A, B, C, ua, ub, uc) => { arr.push(...A, ...B, ...C); uvs.push(...ua, ...ub, ...uc); };
+      tri(slopes, sUV, E00, E10, R1, [a0 / T, 0], [a1 / T, 0], [a1 / T, sl / T]); tri(slopes, sUV, E00, R1, R0, [a0 / T, 0], [a1 / T, sl / T], [a0 / T, sl / T]);
+      tri(slopes, sUV, E01, R0, R1, [a0 / T, 0], [a0 / T, sl / T], [a1 / T, sl / T]); tri(slopes, sUV, E01, R1, E11, [a0 / T, 0], [a1 / T, sl / T], [a1 / T, 0]);
+      const G00 = P(blk.a0, blk.c0, y), G01 = P(blk.a0, blk.c1, y), G10 = P(blk.a1, blk.c0, y), G11 = P(blk.a1, blk.c1, y), Q0 = P(blk.a0, cm, y + h - .25), Q1 = P(blk.a1, cm, y + h - .25);
+      if (!(blk.joins || []).includes('a0')) tri(gab, gUV, G00, Q0, G01, [0, 0], [.5, .5], [1, 0]);
+      if (!(blk.joins || []).includes('a1')) tri(gab, gUV, G10, G11, Q1, [0, 0], [1, 0], [.5, .5]);
+      for (const [ca, cb] of [[c0, c0 + .15], [c1 - .15, c1]]) { const q = AC(blk, a0, a1, ca, cb); b.box('gutter', q[0], q[1], y - .16, y, q[2], q[3]); }
+      if ((st.solar || []).includes(blk.id)) {
+        const yy = c => y + h * (1 - (c - cm) / (c1 - cm)) + .09, s0 = cm + (c1 - cm) * .18, s1 = cm + (c1 - cm) * .82, A0 = blk.a0 + 2, A1 = blk.a1 - 2, W = 4;
+        const S0 = P(A0, s0, yy(s0)), S1 = P(A1, s0, yy(s0)), S2 = P(A1, s1, yy(s1)), S3 = P(A0, s1, yy(s1)), L = (A1 - A0) / W, D = Math.hypot(s1 - s0, yy(s0) - yy(s1)) / W;
+        tri(sol, solUV, S0, S1, S2, [0, 0], [L, 0], [L, D]); tri(sol, solUV, S0, S2, S3, [0, 0], [L, D], [0, D]);
+      }
+    }
+    const mk = (pos, uv, mat) => { if (!pos.length) return; const m = new THREE.Mesh(triGeo(pos, uv), MAT[mat]); m.castShadow = true; m.receiveShadow = true; g.add(m); };
+    mk(slopes, sUV, st.mat); mk(gab, gUV, 'gable'); mk(sol, solUV, 'solar');
+    b.build(g);
+    return g;
+  }
+  for (const k of ROOFM) MAT[k].side = THREE.DoubleSide;
+
+  /* ---------- inside: frosted boxes over the rooms that don't matter for this route ---------- */
+  const frostM = new THREE.MeshBasicMaterial({ toneMapped: false, transparent: true, opacity: .74, depthWrite: false }); frostM.color.copy(lin(0xf3f5f8));
+  function buildFrost(bid, fl) {
+    const out = {}, mx = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), sc3 = new THREE.Vector3();
+    for (const f in fl) {
+      const rooms = R.filter(r => r.b === bid && r.f === +f && r.kind === 'room' && r.x1 != null);
+      if (!rooms.length) continue;
+      const im = new THREE.InstancedMesh(GEO.box, frostM, rooms.length); im.renderOrder = 6; im.visible = false;
+      const base = rooms.map((r, i) => { p.set((r.x0 + r.x1) / 2, (f - 1) * EX + IW / 2 + .03, (r.z0 + r.z1) / 2); sc3.set(Math.max(.2, r.x1 - r.x0 - .08), IW + .1, Math.max(.2, r.z1 - r.z0 - .08)); const m = new THREE.Matrix4().compose(p, q, sc3); im.setMatrixAt(i, m); return m; });
+      fl[f].add(im); out[f] = { im, ids: rooms.map(r => r.id), base };
+    }
+    return out;
+  }
+  const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
+  function applyFrost() {
+    if (!CUR) return;
+    const on = MODE.inside && !!S.path && S.path.some(id => N[id].b === CUR.bid), keep = new Set([S.to]);
+    const s0 = S.path && N[S.path[0]]; if (s0 && s0.r) keep.add(s0.r.id);
+    for (const f in CUR.frost) { const F = CUR.frost[f]; F.im.visible = on; if (!on) continue; F.ids.forEach((id, i) => F.im.setMatrixAt(i, keep.has(id) ? ZERO : F.base[i])); F.im.instanceMatrix.needsUpdate = true; }
+  }
+
+  /* ---------- step 1 outside, step 2 inside ---------- */
+  const MODE = { inside: false, anim: null, enterT: null };
+  const inout = $('#inout');
+  function updateInOut() { if (!inout) return; inout.textContent = MODE.inside ? 'See outside' : 'Go inside'; inout.classList.toggle('pulse', !MODE.inside && !!S.path && !!CUR && S.path.some(id => N[id].b === CUR.bid)); }
+  function setInside(v, frame) {
+    clearTimeout(MODE.enterT);
+    if (!CUR) { MODE.inside = v; return; }
+    if (v !== MODE.inside) {
+      MODE.inside = v;
+      CUR.roof.visible = true;
+      MODE.anim = { dir: v ? 1 : -1, s: performance.now() };
+      for (const k of ROOFM) { MAT[k].transparent = true; MAT[k].needsUpdate = true; }
+      if (reduce.matches) MODE.anim.s -= 10000;
+    }
+    applyVisibility(); refreshChips(); applyFrost(); placeDest(); updateInOut();
+    if (frame) frameBox(S.view === 'all' ? CUR.box : floorBox(S.view));
+  }
+  function animRoof(now) {
+    const a = MODE.anim; if (!a || !CUR) return;
+    const k = Math.min(1, (now - a.s) / 750), e = k * k * (3 - 2 * k), t = a.dir > 0 ? e : 1 - e;
+    CUR.roof.position.y = t * 9;
+    for (const m of ROOFM) MAT[m].opacity = 1 - t;
+    if (k >= 1) {
+      MODE.anim = null; CUR.roof.visible = !MODE.inside;
+      for (const m of ROOFM) { MAT[m].opacity = 1; MAT[m].transparent = false; MAT[m].needsUpdate = true; }
+    }
+  }
+  function placeDest() {
+    if (!CUR || !destPin.parent) return;
+    const d = byId[S.to]; if (!d || d.b !== CUR.bid) return;
+    if (MODE.inside) { const fg = CUR.fl[d.f]; fg.add(destPin); destPin.position.set(d.cx, (d.f - 1) * EX + IW + 1.4, d.cz); if (glow.userData.f) CUR.fl[glow.userData.f].add(glow); }
+    else { CUR.root.add(destPin); destPin.position.set(d.cx, CUR.top + 2.2, d.cz); if (glow.parent) glow.parent.remove(glow); }
+    destPin.userData.y = destPin.position.y;
+  }
+  function enterSoon() {
+    clearTimeout(MODE.enterT);
+    if (!CUR || MODE.inside) return;
+    MODE.enterT = setTimeout(() => {
+      if (!CUR || WK.on) return;
+      const d = byId[S.to];
+      if (d && d.b === CUR.bid) { S.view = d.f; A.syncFloorButtons(); }
+      setInside(true, true);
+    }, reduce.matches ? 400 : 1900);
   }
   function setBuilding(bid) {
     if (CUR && CUR.bid === bid) return;
     if (CUR) { scene.remove(CUR.root); disposeTree(CUR.root); CUR = null; }
     if (!BLD[bid] || BLD[bid].closed) return;
     CUR = buildBuilding(bid); scene.add(CUR.root);
+    clearTimeout(MODE.enterT); MODE.inside = false; MODE.anim = null; for (const m of ROOFM) { MAT[m].opacity = 1; MAT[m].transparent = false; } updateInOut();
     const c = CUR.box.getCenter(new THREE.Vector3()), sz = CUR.box.getSize(new THREE.Vector3()), r = Math.max(sz.x, sz.z) * .5 + 40;
     sun.target.position.copy(c); sun.position.set(c.x - 60, 140, c.z + 90);
     sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r; sc.far = 400; sc.updateProjectionMatrix();
@@ -460,9 +586,24 @@ window.ADTI_init3D = function (A) {
   const glow = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), glowMat); glow.renderOrder = 3;
   const edgeM = new THREE.LineBasicMaterial({ toneMapped: false }); edgeM.color.copy(lin(0x0fb5a0));
   glow.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), edgeM));
-  const walker = new THREE.Mesh(new THREE.SphereGeometry(.6, 24, 16), basic(0xc9a24a));
-  walker.add(new THREE.Mesh(new THREE.SphereGeometry(.76, 24, 16), basic(0xffffff, { side: THREE.BackSide })));
+  const walker = new THREE.Group();
+  {
+    const gold = std(0xc9a24a, { r: .4, em: 0xc9a24a, ei: .25 }), navy = std(0x121a2b, { r: .5 });
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(.34, .42, 1.15, 20), navy); body.position.y = .95;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(.3, 20, 14), gold); head.position.y = 1.8;
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(.16, .36, 14), gold); nose.rotation.x = Math.PI / 2; nose.position.set(0, 1.12, .46);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(.7, .95, 36).rotateX(-Math.PI / 2), basic(0xc9a24a, { transparent: true, opacity: .55, depthWrite: false })); ring.position.y = .06; ring.renderOrder = 7;
+    body.castShadow = head.castShadow = true; walker.add(body, head, nose, ring); walker.userData.ring = ring; walker.scale.setScalar(1.25);
+  }
   walker.visible = false; scene.add(walker);
+  /* the visitor's own position from GPS */
+  const me = new THREE.Group();
+  {
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(.7, 24, 16), basic(0x2b7bff)); dot.position.y = .9;
+    const rim = new THREE.Mesh(new THREE.SphereGeometry(.88, 24, 16), basic(0xffffff, { side: THREE.BackSide })); rim.position.y = .9;
+    const acc = new THREE.Mesh(new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2), basic(0x2b7bff, { transparent: true, opacity: .16, depthWrite: false })); acc.position.y = .08; acc.renderOrder = 7;
+    me.add(dot, rim, acc); me.userData.acc = acc; me.visible = false; scene.add(me);
+  }
 
 
 
@@ -572,12 +713,12 @@ window.ADTI_init3D = function (A) {
   const floorBox = f => { const b = CUR.box.clone(); b.min.y = (f - 1) * EX; b.max.y = (f - 1) * EX + IW; return b; };
   const pan = (dx, dy) => { const k = O.r * .0015; O.t.x += (-dx * Math.cos(O.th) - dy * Math.sin(O.th)) * k; O.t.z += (dx * Math.sin(O.th) - dy * Math.cos(O.th)) * k; };
 
-  const WK = { on: false, paused: false, s: 0 };
+  const WK = { on: false, paused: false, s: 0, follow: true, me: false };
 
   /* ---------- input ---------- */
   const ptrs = new Map(); let pinch = null, down = null;
   const pinchInfo = () => { const [a, b] = [...ptrs.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
-  const interrupt = () => { TW = null; if (WK.on) { WK.on = false; WK.paused = true; walkBtn.textContent = 'Resume walk'; } };
+  const interrupt = () => { TW = null; WK.me = false; if (WK.on) { WK.on = false; WK.paused = true; walkBtn.textContent = 'Resume walk'; } };
   cv.addEventListener('pointerdown', e => {
     try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); interrupt();
@@ -617,13 +758,21 @@ window.ADTI_init3D = function (A) {
     const dt = Math.min(.05, (now - last) / 1000); last = now;
     if (TW) { const k = Math.min(1, (now - TW.s) / TW.d), e = k < .5 ? 2 * k * k : 1 - ((-2 * k + 2) ** 2) / 2; O.t.lerpVectors(TW.t0, TW.t1, e); O.r = TW.r0 + (TW.r1 - TW.r0) * e; O.th = TW.a0 + (TW.a1 - TW.a0) * e; O.ph = TW.b0 + (TW.b1 - TW.b0) * e; if (k >= 1) TW = null; }
     if (RT && RT.t < 1) { RT.t = Math.min(1, (now - RT.born) / 1600); setReveal(RT.t); }
+    animRoof(now);
+    if (me.visible) { const k = 1 + .08 * Math.sin(now / 300); me.children[0].scale.setScalar(k); if (WK.me && !WK.on && !TW) O.t.lerp(me.position, 1 - Math.exp(-dt * 3)); }
     updateDashes(now);
     if (WK.on && RT) {
       WK.s += dt * 8; let s = WK.s, run = null;
       for (const r of RT.runs) { if (s <= r.L) { run = r; break; } s -= r.L; }
       if (!run) { run = RT.runs[RT.runs.length - 1]; s = run.L; WK.on = false; walkBtn.textContent = 'Walk again'; }
       const i = at(run, s, walker.position);
-      O.t.lerp(walker.position, .1); O.r += (Math.min(O.r, 32) - O.r) * .05;
+      const nd = N[S.path[run.ni[i - 1]]], indoor = nd && !isOut(nd) && nd.b === CUR.bid;
+      if (indoor !== MODE.inside) setInside(indoor);
+      if (indoor) { const fNow = Math.max(1, Math.min(BLD[CUR.bid].floors, Math.floor(walker.position.y / EX + .45) + 1)); if (S.view !== fNow) { S.view = fNow; syncFloorButtons(); applyVisibility(); refreshChips(); } }
+      const hx = run.pts[i].x - run.pts[i - 1].x, hz = run.pts[i].z - run.pts[i - 1].z;
+      if (Math.hypot(hx, hz) > .05) { walker.rotation.y = Math.atan2(hx, hz); if (WK.follow) { let th = Math.atan2(-hx, -hz); while (th - O.th > Math.PI) th -= 2 * Math.PI; while (O.th - th > Math.PI) th += 2 * Math.PI; O.th += (th - O.th) * (1 - Math.exp(-dt * 1.8)); } }
+      if (WK.follow) { const kk = 1 - Math.exp(-dt * 5); O.t.lerp(walker.position, kk); O.r += ((indoor ? 34 : 48) - O.r) * (1 - Math.exp(-dt * 1.5)); O.ph += ((indoor ? .5 : .78) - O.ph) * (1 - Math.exp(-dt * 1.5)); }
+      walker.userData.ring.scale.setScalar(1 + .15 * Math.sin(now / 200));
       markStep(run.ni[i - 1]);
     }
     destPin.position.y = destPin.userData.y + Math.sin(now / 400) * .3;
@@ -643,13 +792,14 @@ window.ADTI_init3D = function (A) {
 
   function refreshChips() {
     rcs.innerHTML = ''; chips = [];
-    if (!CUR || S.view === 'all') return;
-    for (const r of R.filter(r => r.b === CUR.bid && r.f === S.view && r.id !== S.to && r.num)) {
+    if (!CUR || S.view === 'all' || !MODE.inside) return;
+    const near = S.path ? S.path.map(id => N[id]).filter(n => n.f === S.view && n.b === CUR.bid) : null;
+    for (const r of R.filter(r => r.b === CUR.bid && r.f === S.view && r.id !== S.to && r.num && (!near || !near.length || near.some(n => Math.hypot(n.x - r.cx, n.z - r.cz) < 9)))) {
       const el = document.createElement('div'); el.className = 'rc'; el.textContent = r.num; rcs.appendChild(el);
       chips.push({ el, p: new THREE.Vector3(r.cx, (r.f - 1) * EX + IW + .4, r.cz) });
     }
   }
-  function applyVisibility() { if (!CUR) return; for (const f in CUR.fl) CUR.fl[f].visible = S.view === 'all' || +f <= S.view; }
+  function applyVisibility() { if (!CUR) return; for (const f in CUR.fl) CUR.fl[f].visible = !MODE.inside || S.view === 'all' || +f <= S.view; }
 
   /* ---------- day / night (follows the page's light or dark theme) ---------- */
   for (const k in MAT) { const m = MAT[k]; m.userData.c = m.color.clone(); m.userData.e = m.envMapIntensity; }
@@ -674,6 +824,8 @@ window.ADTI_init3D = function (A) {
     for (const k of INTERIOR) { const m = MAT[k]; m.emissive.copy(dk ? m.userData.c : black); m.emissiveIntensity = dk ? .22 : 0; }
     MAT.pane.emissive.copy(dk ? lin(0xffc46e) : black); MAT.pane.emissiveIntensity = dk ? .8 : 0;
     MAT.screen.emissiveIntensity = dk ? 1.1 : .35;
+    frostM.color.copy(lin(dk ? 0x111a2b : 0xf3f5f8)); frostM.opacity = dk ? .8 : .74;
+    for (const k of ['roofTile', 'roofMetal', 'roofFlat', 'solar', 'gable']) MAT[k].color.copy(MAT[k].userData.c).multiplyScalar(dk ? .5 : 1);
     blueM.color.copy(lin(dk ? 0x6d95ff : 0x2b54d4)); ghostM.color.copy(blueM.color); haloM.color.copy(lin(dk ? 0x9db5ff : 0x7f9be6));
   }
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000).rotateX(-Math.PI / 2), std(0xb9c3cc, { r: 1 })); ground.position.y = GY - .03; ground.receiveShadow = true; scene.add(ground);
@@ -684,7 +836,7 @@ window.ADTI_init3D = function (A) {
   /* ---------- view interface used by app.js ---------- */
   return {
     setBuilding,
-    on(b) { cv.hidden = ov.hidden = !b; if (b) { size(); last = performance.now(); } else this.stop(); },
+    on(b) { cv.hidden = ov.hidden = !b; if (inout) inout.hidden = !b; if (b) { size(); last = performance.now(); updateInOut(); } else { this.stop(); me.visible = false; } },
     route() {
       this.stop();
       [destPin, startPin, glow].forEach(o => { if (o.parent) o.parent.remove(o); });
@@ -694,8 +846,8 @@ window.ADTI_init3D = function (A) {
       const d = byId[S.to];
       if (d.kind === 'room' && d.b === CUR.bid) {
         const fg = CUR.fl[d.f], y0 = (d.f - 1) * EX;
-        glow.scale.set(d.x1 - d.x0 - .3, IW, d.z1 - d.z0 - .3); glow.position.set(d.cx, y0 + IW / 2, d.cz); fg.add(glow);
-        destPin.position.set(d.cx, y0 + IW + 1.4, d.cz); destPin.userData.y = destPin.position.y; fg.add(destPin);
+        glow.scale.set(d.x1 - d.x0 - .3, IW, d.z1 - d.z0 - .3); glow.position.set(d.cx, y0 + IW / 2, d.cz); glow.userData.f = d.f; fg.add(glow);
+        destPin.position.set(d.cx, y0 + IW + 1.4, d.cz); destPin.userData.y = destPin.position.y; fg.add(destPin); placeDest();
         dc.innerHTML = `${esc(d.num ? d.num + (d.name !== 'Lecture room' ? ' · ' + d.name : '') : d.name)}<small>${esc(BLD[d.b].short + ' · floor ' + d.f)}</small>`;
       }
       drawRoute();
@@ -705,20 +857,30 @@ window.ADTI_init3D = function (A) {
         if (s.b === CUR.bid) { CUR.fl[s.f].add(startPin); scd.textContent = s.r ? (s.r.num || s.r.name) : 'Start'; }
         else { CUR.root.add(startPin); scd.textContent = 'Enter here'; }
       }
+      applyFrost(); updateInOut();
     },
+    enterSoon, setInside(v) { setInside(v, true); }, isInside: () => MODE.inside,
+    me(p) {
+      if (!p) { me.visible = false; return; }
+      me.visible = true; me.position.set(p.x, GY, p.z); me.userData.acc.scale.setScalar(Math.max(1.5, Math.min(60, p.acc || 10)));
+    },
+    followMe(v) { WK.me = !!v; if (v && me.visible) fly(me.position.clone(), 60, O.th, .9, 900); },
     view(frame) {
-      applyVisibility(); refreshChips();
+      if (S.view !== 'all' && !MODE.inside && CUR) { setInside(true, frame); return; }
+      applyVisibility(); refreshChips(); applyFrost();
       if (!frame || !CUR) return;
       frameBox(S.view === 'all' ? CUR.box : floorBox(S.view));
     },
-    stop() { WK.on = false; WK.paused = false; walker.visible = false; },
+    stop() { WK.on = false; WK.paused = false; walker.visible = false; clearTimeout(MODE.enterT); },
     walk() {
       if (!RT) return;
       if (RT.t < 1) { RT.t = 1; setReveal(1); }
       TW = null;
       if (!WK.paused) WK.s = 0;
-      WK.on = true; WK.paused = false; walker.visible = true; walkBtn.textContent = 'Walking…';
-      if (S.view !== 'all') { S.view = 'all'; syncFloorButtons(); applyVisibility(); refreshChips(); }
+      WK.on = true; WK.paused = false; WK.follow = true; walker.visible = true; walkBtn.textContent = 'Walking…'; clearTimeout(MODE.enterT);
+      const n0 = N[S.path[RT.runs[0].ni[0]]], in0 = n0 && !isOut(n0) && n0.b === CUR.bid;
+      if (in0) { S.view = n0.f; syncFloorButtons(); } else { S.view = 'all'; syncFloorButtons(); }
+      setInside(!!in0);
     },
     focus(idx) {
       if (!RT) return;

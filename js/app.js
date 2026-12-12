@@ -5,7 +5,7 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-const VERSION='11';
+const VERSION='12';
 
 /* fonts load without blocking the page */
 {const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap';document.head.appendChild(l)}
@@ -40,7 +40,7 @@ function buildCampus(data){
   const junction={};
   for(const blk of BLOCKS){
     if(blk.closed)continue;
-    const mid=(blk.c0+blk.c1)/2,cLo=mid-CW/2,cHi=mid+CW/2,b=blk.b;
+    const CR=GEO.corr(blk),mid=CR.mid,cLo=CR.c0,cHi=CR.c1,b=blk.b;
     for(let f=1;f<=blk.floors;f++){
       if(blk.open){
         const rs=[];
@@ -55,6 +55,14 @@ function buildCampus(data){
       }
       const cor=new Set([blk.a0+.5,blk.a1-.5]),pend=[];
       for(const side of ['lo','hi']){
+        if(!GEO.roomSides(blk).includes(side)){
+          /* corridor-only side: the wings join straight onto the corridor */
+          for(const x of (blk.anchors||[]).filter(x=>x.side===side&&x.k==='wing')){
+            const w=BLOCKS.find(q=>q.id===x.w);if(!w||f>w.floors)continue;
+            const a=+GEO.corr(w).mid.toFixed(2);cor.add(a);junction[x.w+':'+x.at+':'+f]=`k:${blk.id}:${f}:${a}`;
+          }
+          continue;
+        }
         const cA=side==='lo'?blk.c0:cHi,cB=side==='lo'?cLo:blk.c1;
         const out=side==='lo'?blk.c0:blk.c1,edge=side==='lo'?cLo:cHi,dir=side==='lo'?-1:1,bm=(cA+cB)/2,depth=cB-cA;
         for(const tok of GEO.tokens(blk,f,side,data)){
@@ -95,7 +103,7 @@ function buildCampus(data){
     const jn=junction[w.id+':'+end+':'+f];if(jn)link(`k:${w.id}:${f}:${end==='a0'?w.a0+.5:w.a1-.5}`,jn);
   }
   /* fixed outer doors: the Economics building's south-east end (facing the road) and the cafeteria's garden door */
-  {const e=node('ed:eS:end',99.3,6.5,1,{t:'edoor',b:'eco',name:'south-east entrance'});link(e,'k:eS:1:98.5');DOORS.push({blk:BLOCKS[0],side:'end',a:6.5,c:99,f:1,node:e,x:99.3,z:6.5,fixed:true});}
+  {const cm=GEO.corr(BLOCKS[0]).mid,e=node('ed:eS:end',99.3,cm,1,{t:'edoor',b:'eco',name:'south-east entrance'});link(e,'k:eS:1:98.5');DOORS.push({blk:BLOCKS[0],side:'end',a:cm,c:99,f:1,node:e,x:99.3,z:cm,fixed:true});}
   {const cf=BLOCKS.find(b=>b.id==='cf'),da=-6,dr=R.find(r=>r.blk==='cf'&&r.f===1&&da>=r.a0&&da<=r.a1)||R.find(r=>r.blk==='cf');
    if(dr){const p=toXZ(cf,da,cf.c0-.3);const e=node('ed:cf',p.x,p.z,1,{t:'edoor',b:'cafe',name:'garden entrance'});link(e,'c:'+dr.id);DOORS.push({blk:cf,side:'lo',a:da,c:cf.c0,f:1,node:e,x:p.x,z:p.z,fixed:true})}}
   /* outdoor places */
@@ -134,7 +142,7 @@ const m=x=>Math.max(1,Math.round(x))+' m';
 const outdoor=n=>n.t==='out'||n.t==='gate'||n.t==='place';
 function directions(p){
   const n=p.length,s=N[p[0]],dest=N[p[n-1]].r;
-  const sName=s.t==='gate'?'the main gate':s.r.title;
+  const sName=S.from==='me'&&s.t!=='gate'?'your location':s.t==='gate'?'the main gate':s.r?s.r.title:'your location';
   const out=[{k:'start',t:'Start at '+sName,end:0}];
   let acc=0,ph=null,leftStairs=false,intoStairs=false,arrived=false;
   const flush=(txt,k,end)=>{out.push({k,t:cap(txt),end});acc=0};
@@ -191,13 +199,16 @@ const ICON={
 /* ---------- app state ---------- */
 const S={from:'entrance',to:null,view:'all',tab:'campus',fb:null,rf:null,path:null,steps:[]};
 const stage=$('#stage'),fromSel=$('#from'),q=$('#q'),res=$('#res'),walkBtn=$('#walk'),status=$('#status'),floorsEl=$('#floors'),tabsEl=$('#tabs');
-const nodeOf=v=>v==='entrance'?'gate':'c:'+v;
+const nodeOf=v=>v==='entrance'?'gate':v==='me'?meNode():'c:'+v;
 let V=null,V3=null,V2=null;
 const mode=()=>V&&V===V3?'3d':'2d';
 
+const guideEl=$('#guide');
+function guide(t){if(!t){guideEl.hidden=true;return}guideEl.hidden=false;guideEl.querySelector('span').textContent=t}
 function markStep(idx){
   let a=S.steps.findIndex(s=>s.end>idx);if(a<0)a=S.steps.length-1;
   document.querySelectorAll('#steps li').forEach((li,i)=>li.classList.toggle('on',i===a));
+  if(S.steps[a])guide(S.steps[a].t);
 }
 function buildFloorButtons(){
   const B=S.fb&&BLD[S.fb],n=B?B.floors:0;
@@ -225,9 +236,9 @@ function setTab(t,frame=true){
   stage.classList.toggle('day',V===V3);
   $('#hint').textContent=V===V3?'Drag to rotate · scroll or pinch to zoom · tap a room to go there':'Drag to move · scroll or pinch to zoom · tap a building or room';
   walkBtn.textContent='Walk me there';
-  V.route();V.view(frame);
+  V.route();V.view(frame);gpsShowMe();
 }
-tabsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.t!==S.tab){V.stop();setTab(b.dataset.t)}});
+tabsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.t!==S.tab){V.stop();guide(null);setTab(b.dataset.t)}});
 
 /* =====================================================================
    2D CAMPUS PLAN (zoom with the wheel or pinch, drag to pan)
@@ -273,7 +284,7 @@ V2={
       const has=!blk.closed&&fl<=blk.floors;
       h+=`<rect class="${has?'slab':(BLD[blk.b].site?'site':'roof')} bk" x="${x-.4}" y="${z-.4}" width="${w+.8}" height="${d+.8}" data-b="${blk.b}"/>`;
       if(!has){if(blk.closed){const c=toXZ(blk,(blk.a0+blk.a1)/2,(blk.c0+blk.c1)/2);h+=`<text class="pl" x="${c.x}" y="${c.z+1}">${esc(BLD[blk.b].site?BLD[blk.b].name:blk.label)}</text>`}continue}
-      if(!blk.open){const mid=(blk.c0+blk.c1)/2,q0=toXZ(blk,blk.a0,mid-CW/2),q1=toXZ(blk,blk.a1,mid+CW/2);h+=`<rect class="cor" x="${Math.min(q0.x,q1.x)}" y="${Math.min(q0.z,q1.z)}" width="${Math.abs(q1.x-q0.x)}" height="${Math.abs(q1.z-q0.z)}"/>`}
+      if(!blk.open){const CR=GEO.corr(blk),q0=toXZ(blk,blk.a0,CR.c0),q1=toXZ(blk,blk.a1,CR.c1);h+=`<rect class="cor" x="${Math.min(q0.x,q1.x)}" y="${Math.min(q0.z,q1.z)}" width="${Math.abs(q1.x-q0.x)}" height="${Math.abs(q1.z-q0.z)}"/>`}
       for(const s of SLOTS.filter(s=>s.blk===blk&&s.f===fl)){
         const a=toXZ(blk,s.a0,s.c0),b=toXZ(blk,s.a1,s.c1),sx=Math.min(a.x,b.x),sz=Math.min(a.z,b.z),sw=Math.abs(b.x-a.x),sd=Math.abs(b.z-a.z);
         if(s.k==='room'){
@@ -303,8 +314,10 @@ V2={
       h+='<circle id="wk" class="wk" r="1" cx="-999" cy="-999"/><circle id="foc" class="foc" r="2.6" cx="-999" cy="-999"/>';
       if(S.view==='all')this.pts=pts;
     }
-    svg.innerHTML=h;this.apply();
+    h+='<g id="me2" class="me" style="display:none"><circle class="acc" r="1"/><circle class="dot" r="1.4"/></g>';
+    svg.innerHTML=h;this.apply();this.me(GPS.show?GPS.pos:null);
   },
+  me(p){const g=svg.querySelector('#me2');if(!g)return;if(!p){g.style.display='none';return}g.style.display='';g.setAttribute('transform',`translate(${p.x} ${p.z})`);g.querySelector('.acc').setAttribute('r',Math.max(2,Math.min(80,p.acc||10)))},
   stop(){this.w=null},
   walk(){
     if(!S.path)return;
@@ -351,6 +364,59 @@ V2={
   });
 }
 
+/* ---------- GPS: the visitor's own dot, live ---------- */
+const GPS={watch:null,pos:null,raw:null,show:false,follow:false,last:null,floor:1,fix:(()=>{try{return JSON.parse(localStorage.getItem('adti-gps-fix'))||{dx:0,dz:0}}catch(e){return {dx:0,dz:0}}})()};
+const gpsEl=$('#gps'),locateBtn=$('#locate');
+const gpsSay=(t,sub,err)=>{gpsEl.hidden=false;gpsEl.classList.toggle('err',!!err);$('#gpst').textContent=t;$('#gpss').textContent=sub||''};
+const inBlock=p=>BLOCKS.find(b=>!b.closed&&(()=>{const a=toXZ(b,b.a0,b.c0),c=toXZ(b,b.a1,b.c1);return p.x>=Math.min(a.x,c.x)&&p.x<=Math.max(a.x,c.x)&&p.z>=Math.min(a.z,c.z)&&p.z<=Math.max(a.z,c.z)})());
+function meNode(){
+  const p=GPS.pos;if(!p||!GPS.show)return 'gate';
+  const blk=inBlock(p);let best='gate',bd=Infinity;
+  for(const id in N){const n=N[id];
+    const ok=blk?(n.b===blk.b&&n.f===Math.min(GPS.floor,blk.floors)&&(n.t==='cor'||n.t==='open')):(n.t==='out'||n.t==='gate'||n.t==='edoor');
+    if(!ok)continue;const d=Math.hypot(n.x-p.x,n.z-p.z);if(d<bd){bd=d;best=id}}
+  return best;
+}
+function gpsShowMe(){const p=GPS.show?GPS.pos:null;V2.me(p);if(V3)V3.me(p);if(p&&GPS.follow&&V===V2)V2.fit(p.x-35,p.z-35,p.x+35,p.z+35)}
+function gpsOn(p){
+  const c=p.coords,raw=GEO.fromLatLng(c.latitude,c.longitude);GPS.raw=raw;
+  const q={x:raw.x+GPS.fix.dx,z:raw.z+GPS.fix.dz,acc:c.accuracy};GPS.pos=q;
+  const far=Math.hypot(q.x-100,q.z)-140;
+  GPS.show=far<250;
+  if(!GPS.show){gpsSay(far>1000?`You're about ${(far/1000).toFixed(1)} km from the campus`:`You're about ${Math.round(far/10)*10} m from the campus`,'Your dot appears on the map when you reach the campus. Routes start at the main gate until then.')}
+  else{const blk=inBlock(q);$('#gfloorw').hidden=!blk;
+    gpsSay(blk?`You're in the ${BLD[blk.b].short==='Economics'?'Economics building':BLD[blk.b].short}`:'You are here',`Accurate to about ${Math.round(c.accuracy)} m${c.accuracy>25?' (GPS is weak here, the dot may jump)':''}.${blk?' GPS can\'t tell the floor, so pick it below.':''}`)}
+  gpsShowMe();
+  if(S.from==='me'&&S.to&&(!GPS.last||Math.hypot(GPS.last.x-q.x,GPS.last.z-q.z)>8)&&walkBtn.textContent!=='Walking…'){GPS.last={x:q.x,z:q.z};go(false)}
+}
+function gpsErr(e){
+  const m=e.code===1?['Location is blocked','Allow location for this site in your browser settings, then tap the location button again.']:e.code===3?['Still looking for GPS…','Step outside or near a window for a better signal.']:['Location is not available','Your device could not find its position.'];
+  gpsSay(m[0],m[1],true);if(e.code===1)gpsStop(true);
+}
+function gpsStart(){
+  if(!('geolocation' in navigator)){gpsSay('This browser cannot share your location','',true);return}
+  if(GPS.watch!=null)return;
+  gpsSay('Finding you…','Allow location when your browser asks.');
+  locateBtn.setAttribute('aria-pressed','true');
+  GPS.watch=navigator.geolocation.watchPosition(gpsOn,gpsErr,{enableHighAccuracy:true,maximumAge:3000,timeout:25000});
+}
+function gpsStop(keepMsg){
+  if(GPS.watch!=null)navigator.geolocation.clearWatch(GPS.watch);GPS.watch=null;GPS.pos=null;GPS.show=false;GPS.follow=false;
+  locateBtn.setAttribute('aria-pressed','false');$('#gfollow').setAttribute('aria-pressed','false');if(V3)V3.followMe(false);
+  gpsShowMe();if(!keepMsg)gpsEl.hidden=true;
+  if(S.from==='me'){S.from='entrance';if(S.to)go(false)}
+}
+locateBtn.addEventListener('click',()=>{if(GPS.watch!=null)gpsStop();else{gpsStart();GPS.follow=true;$('#gfollow').setAttribute('aria-pressed','true')}});
+$('#goff').addEventListener('click',()=>gpsStop());
+$('#gfrom').addEventListener('click',()=>{S.from='me';GPS.last=null;go()});
+$('#gfollow').addEventListener('click',e=>{GPS.follow=!GPS.follow;e.currentTarget.setAttribute('aria-pressed',String(GPS.follow));if(V3)V3.followMe(GPS.follow&&V===V3);gpsShowMe()});
+$('#gfloor').addEventListener('change',e=>{GPS.floor=+e.target.value;if(S.from==='me')go(false)});
+$('#gfix').addEventListener('click',()=>{
+  if(!GPS.raw){gpsSay('Waiting for GPS…','Try again in a few seconds.');return}
+  GPS.fix={dx:GEO.GATE.x-GPS.raw.x,dz:GEO.GATE.z-GPS.raw.z};try{localStorage.setItem('adti-gps-fix',JSON.stringify(GPS.fix))}catch(e){}
+  GPS.pos={x:GEO.GATE.x,z:GEO.GATE.z,acc:GPS.pos?GPS.pos.acc:10};GPS.show=true;gpsSay('Position corrected','Your dot now lines up with the main gate. The correction is saved on this device.');gpsShowMe();
+});
+
 /* ---------- opening hours of the destination ---------- */
 const hrsEl=$('#hrs');
 function showHours(dest){
@@ -365,7 +431,7 @@ setInterval(()=>{if(S.to&&byId[S.to]&&!hrsEl.hidden)showHours(byId[S.to])},60000
 function go(frame=true){
   const a=nodeOf(S.from),b='c:'+S.to,dest=byId[S.to];
   fromSel.value=S.from;q.value=dest.label;res.innerHTML='';
-  walkBtn.textContent='Walk me there';
+  walkBtn.textContent='Walk me there';guide(null);
   const tab=dest.kind==='room'?dest.b:'campus';
   if(tab!==S.tab)setTab(tab,false);
   if(a===b){
@@ -382,6 +448,7 @@ function go(frame=true){
   showHours(dest);
   $('#steps').innerHTML=S.steps.map((s,i)=>`<li data-i="${i}" tabindex="0"><i><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[s.k]}</svg></i><span>${esc(s.t)}</span></li>`).join('');
   V.route();setView('all',frame);writeHash();
+  if(V===V3&&dest.kind==='room'&&dest.b===S.tab)V3.enterSoon();
 }
 function search(t){
   const toks=t.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -392,22 +459,22 @@ function search(t){
 const CH=[['Nearest toilets',r=>r.type==='wc'],['ARM (library)',r=>r.b==='irc'&&r.type==='library'],['Cafeteria',r=>r.type==='food'],['IBKT dean’s office',r=>r.b==='ibkt'&&/dean/i.test(r.name)&&!/deputy/i.test(r.name)],['Economics dean’s office',r=>r.b==='eco'&&/dean/i.test(r.name)&&!/deputy/i.test(r.name)],['Dormitory',r=>r.id==='dormitory'],['Stadium',r=>r.id==='stadium']];
 function focusStep(i){
   const st=S.steps[i];if(!st||!S.path)return;
-  V.stop();walkBtn.textContent='Walk me there';
+  V.stop();walkBtn.textContent='Walk me there';guide(null);
   const n=N[S.path[st.end]],t=n.b||'campus';
   if(V3&&t!==S.tab)setTab(t,false);
   V.focus(st.end);
   document.querySelectorAll('#steps li').forEach((li,j)=>li.classList.toggle('on',j===i));
 }
 function initPanel(){
-  fromSel.innerHTML='<option value="entrance">Main gate</option>'+
+  fromSel.innerHTML='<option value="entrance">Main gate</option><option value="me">My location (GPS)</option>'+
     Object.values(BLD).filter(B=>!B.closed).map(B=>`<optgroup label="${esc(B.short)}">`+R.filter(r=>r.b===B.id&&r.type!=='wc').sort((a,b)=>a.f-b.f||String(a.num).localeCompare(String(b.num),undefined,{numeric:true})).map(r=>`<option value="${esc(r.id)}">${esc(r.label)} · floor ${r.f}</option>`).join('')+'</optgroup>').join('')+
     '<optgroup label="Campus">'+R.filter(r=>r.kind==='place').map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('')+'</optgroup>';
   q.addEventListener('input',()=>search(q.value));
   q.addEventListener('focus',()=>q.select());
   q.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=res.querySelector('button');if(b)b.click()}if(e.key==='Escape'){res.innerHTML='';q.value=byId[S.to].label}});
   res.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.to=b.dataset.id;go()});
-  fromSel.addEventListener('change',()=>{S.from=fromSel.value;go()});
-  $('#swap').addEventListener('click',()=>{const f=S.from;if(byId[S.to].type!=='wc')S.from=S.to;S.to=f==='entrance'?'stadium':f;if(S.from===S.to)S.to=R[0].id;go()});
+  fromSel.addEventListener('change',()=>{S.from=fromSel.value;if(S.from==='me')gpsStart();go()});
+  $('#swap').addEventListener('click',()=>{const f=S.from;if(byId[S.to].type!=='wc')S.from=S.to;S.to=f==='entrance'||f==='me'?'stadium':f;if(S.from===S.to)S.to=R[0].id;go()});
   $('#chips').innerHTML=CH.map((c,i)=>R.some(c[1])?`<button type="button" data-i="${i}">${c[0]}</button>`:'').join('');
   $('#chips').addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
@@ -418,7 +485,9 @@ function initPanel(){
   });
   $('#steps').addEventListener('click',e=>{const li=e.target.closest('li');if(li)focusStep(+li.dataset.i)});
   $('#steps').addEventListener('keydown',e=>{if(e.key==='Enter'){const li=e.target.closest('li');if(li)focusStep(+li.dataset.i)}});
-  $('#reset').addEventListener('click',()=>{V.stop();setView(S.view,true)});
+  $('#reset').addEventListener('click',()=>{V.stop();guide(null);setView(S.view,true)});
+  $('#inout').addEventListener('click',()=>{if(!V3||V!==V3)return;V.stop();guide(null);walkBtn.textContent='Walk me there';
+    if(V3.isInside()){S.view='all';syncFloorButtons();V3.setInside(false)}else{const d=byId[S.to];if(d&&d.b===S.tab){S.view=d.f;syncFloorButtons()}V3.setInside(true)}});
   walkBtn.addEventListener('click',()=>V.walk());
   document.addEventListener('pointerdown',e=>{if(!e.target.closest('#res')&&e.target!==q&&res.innerHTML){res.innerHTML='';q.value=byId[S.to].label}});
 }
@@ -430,7 +499,7 @@ function readHash(){
   else if((mm=h.match(/^from-(.+)$/)))f=mm[1];
   else if((mm=h.match(/^to-(.+)$/)))t=mm[1];
   let ch=false;
-  if(f){if(f==='entrance'){S.from='entrance';ch=true}else if(byId[f]){S.from=f;ch=true}}
+  if(f){if(f==='me'){S.from='me';ch=true;setTimeout(gpsStart)}else if(f==='entrance'){S.from='entrance';ch=true}else if(byId[f]){S.from=f;ch=true}}
   if(t&&byId[t]){S.to=t;ch=true}
   return ch;
 }
@@ -496,7 +565,7 @@ async function boot3D(){
   progress(85);
   try{V3=window.ADTI_init3D(window.ADTI)}catch(e){console.error(e);return no3D('3D view is not available on this device, so buildings are shown as 2D plans.')}
   progress(100);
-  if(S.tab!=='campus')setTab(S.tab);
+  if(S.tab!=='campus'){setTab(S.tab);const d=byId[S.to];if(d&&d.b===S.tab)V3.enterSoon()}
   requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(hideLoader,120)));
 }
 /* the separate editor site sends its draft here for a preview (only into this visitor's own tab) */
@@ -527,7 +596,7 @@ async function start(){
   buildCampus(data);
   progress(30);
   S.to=(R.find(r=>r.blk==='w3'&&r.f===2&&r.type==='hall')||R.find(r=>r.kind==='room')).id;
-  window.ADTI={S,R,N,E,byId,BLD,BLOCKS,SLOTS,STAIRS,DOORS,EX,CW,toXZ,stage,walkBtn,go,markStep,syncFloorButtons,esc,isDark,mode};
+  window.ADTI={S,R,N,E,byId,BLD,BLOCKS,SLOTS,STAIRS,DOORS,EX,CW,GPS,toXZ,stage,walkBtn,go,markStep,syncFloorButtons,esc,isDark,mode};
   initPanel();buildTabs();
   readHash();
   V=V2;V2.on(true);

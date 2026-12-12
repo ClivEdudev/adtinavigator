@@ -18,8 +18,8 @@ window.ADTI_GEO = (function () {
   };
   const WINGS = [[0, 12], [22, 34], [46, 58], [71, 83]];
   const BLOCKS = [
-    { id: 'eS', b: 'eco', label: 'Main block', axis: 'x', a0: 0, a1: 99, c0: 0, c1: 13,
-      sides: { lo: 'north-east side (towards the stadium and the courtyard)', hi: 'south-west side (where the four long wings join)' },
+    { id: 'eS', b: 'eco', label: 'Main block', axis: 'x', a0: 0, a1: 99, c0: 0, c1: 13, single: 'lo',
+      sides: { lo: 'north side (towards the stadium; the only side with rooms, the corridor runs along the south side)', hi: 'south side (corridor only, where the four long wings join)' },
       start: 'the north-west end, farthest from the main gate',
       anchors: [
         { side: 'lo', k: 'stairs', a0: 14, a1: 23, name: 'North-west staircase' },
@@ -28,8 +28,8 @@ window.ADTI_GEO = (function () {
         { side: 'lo', k: 'wing', w: 'nB', at: 'a1', a0: 88, a1: 99, name: 'Courtyard link 2 joins here' },
         ...WINGS.map(([x0, x1], i) => ({ side: 'hi', k: 'wing', w: 'w' + (i + 1), at: 'a0', a0: x0, a1: x1, name: 'Wing ' + (i + 1) + ' joins here' }))
       ] },
-    ...WINGS.map(([x0, x1], i) => ({ id: 'w' + (i + 1), b: 'eco', label: 'Wing ' + (i + 1), wing: i + 1, joins: ['a0'], axis: 'z', a0: 13, a1: 48, c0: x0, c1: x1,
-      sides: { lo: 'side nearer the north-west end of the campus', hi: 'side nearer the main gate' },
+    ...WINGS.map(([x0, x1], i) => ({ id: 'w' + (i + 1), b: 'eco', label: 'Wing ' + (i + 1), wing: i + 1, joins: ['a0'], axis: 'z', a0: 13, a1: 48, c0: x0, c1: x1, single: 'lo',
+      sides: { lo: 'west side (on your right as you walk in from the main corridor; the only side with rooms)', hi: 'east side (corridor only)' },
       start: 'where the wing meets the main corridor', anchors: [] })),
     { id: 'n1', b: 'eco', label: 'Courtyard link 1', wing: 5, joins: ['a0', 'a1'], axis: 'z', a0: -20, a1: 0, c0: 56, c1: 66,
       sides: { lo: 'north-west side (outside)', hi: 'south-east side (facing the courtyard)' },
@@ -79,7 +79,21 @@ window.ADTI_GEO = (function () {
     { id: 'dormitory', name: 'Student dormitory', x: 152, z: 63, alias: 'yotoqxona dorm turar joy obshejitie ttj' },
     { id: 'stadium', name: 'Stadium (Arena Narkhoz)', x: 62, z: -78, alias: 'stadion futbol football sport maydon arena narkhoz', title: 'the stadium' }
   ];
+  /* where the campus sits on the earth: the Economics building's map pin (40.7742 N, 72.3379 E) is at x=78, z=5,
+     and +x points along compass bearing 136° (south-east). Used to place the GPS dot. */
+  const GEOREF = { lat: 40.7742, lng: 72.3379, x: 78, z: 5, bearing: 136 };
+  function fromLatLng(lat, lng) {
+    const n = (lat - GEOREF.lat) * 111320, e = (lng - GEOREF.lng) * 111320 * Math.cos(GEOREF.lat * Math.PI / 180);
+    const b = GEOREF.bearing * Math.PI / 180, bz = b + Math.PI / 2;
+    return { x: GEOREF.x + e * Math.sin(b) + n * Math.cos(b), z: GEOREF.z + e * Math.sin(bz) + n * Math.cos(bz) };
+  }
   const STADIUM = { x: 62, z: -78, rx: 62, rz: 30, rot: -18 };
+  /* the corridor of a block: down the middle, or along one side when rooms are only on the other (single: 'lo') */
+  const CW = 3;
+  const corr = blk => blk.single === 'lo' ? { c0: blk.c1 - CW, c1: blk.c1, mid: blk.c1 - CW / 2 }
+    : blk.single === 'hi' ? { c0: blk.c0, c1: blk.c0 + CW, mid: blk.c0 + CW / 2 }
+    : { c0: (blk.c0 + blk.c1) / 2 - CW / 2, c1: (blk.c0 + blk.c1) / 2 + CW / 2, mid: (blk.c0 + blk.c1) / 2 };
+  const roomSides = blk => blk.open ? ['all'] : blk.single ? [blk.single] : ['lo', 'hi'];
   const SIZES = { S: 6, M: 9, L: 12, XL: 15 };
   const SIZE_NAMES = { S: 'Small (about 6 m)', M: 'Medium (about 9 m)', L: 'Large (about 12 m)', XL: 'Very large (15 m or more)' };
   const TYPES = {
@@ -134,6 +148,7 @@ window.ADTI_GEO = (function () {
   }
   /* room lists → positioned slots (rooms are scaled to fill each stretch; staircases and joints stay put) */
   function tokens(blk, f, side, data) {
+    if (!roomSides(blk).includes(side)) return [];
     const { segs, anchors } = segments(blk, f, side, data);
     const fl = ((data.blocks[blk.id] || {}).levels || {})[f] || {};
     const lists = blk.open ? [fl.rooms || []] : (fl[side] || []);
@@ -157,5 +172,5 @@ window.ADTI_GEO = (function () {
     });
     return out;
   }
-  return { BLD, BLOCKS, PATHS, GATE, PLACES, STADIUM, SIZES, SIZE_NAMES, TYPES, HOURS_TYPES, DAY_NAMES, DEFAULT_HOURS, dayRange, hoursText, hoursStatus, toXZ, floorsOf, segments, tokens };
+  return { BLD, BLOCKS, CW, GEOREF, fromLatLng, corr, roomSides, PATHS, GATE, PLACES, STADIUM, SIZES, SIZE_NAMES, TYPES, HOURS_TYPES, DAY_NAMES, DEFAULT_HOURS, dayRange, hoursText, hoursStatus, toXZ, floorsOf, segments, tokens };
 })();

@@ -1,5 +1,5 @@
 {
- "version": 3,
+ "version": 4,
  "note": "Made with the ADTI room details editor. Rooms and hours are sample values until the real ones are entered.",
  "hours": {
   "eco": {
@@ -229,136 +229,6 @@
        }
       ],
       []
-     ],
-     "hi": [
-      [],
-      [
-       {
-        "num": "E-119",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-120",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-121",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-122",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-123",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       }
-      ],
-      [
-       {
-        "num": "E-124",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-125",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-126",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-127",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       }
-      ],
-      [
-       {
-        "num": "E-128",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-129",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-130",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-131",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       }
-      ],
-      [
-       {
-        "num": "E-132",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-133",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-134",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-135",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       }
-      ]
      ]
     },
     "2": {
@@ -519,136 +389,6 @@
        }
       ],
       []
-     ],
-     "hi": [
-      [],
-      [
-       {
-        "num": "E-220",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-221",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-222",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-223",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-224",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       }
-      ],
-      [
-       {
-        "num": "E-225",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-226",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-227",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-228",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       }
-      ],
-      [
-       {
-        "num": "E-229",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-230",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-231",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-232",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       }
-      ],
-      [
-       {
-        "num": "E-233",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-234",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-235",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-236",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       }
-      ]
      ]
     },
     "3": {
@@ -781,6 +521,13 @@
         "t": "class",
         "s": "M",
         "al": ""
+       },
+       {
+        "num": "E-327",
+        "n": "Assembly hall",
+        "t": "hall",
+        "s": "L",
+        "al": "faollar zali akt zal majlis"
        }
       ],
       [
@@ -806,164 +553,6 @@
         "al": ""
        }
       ]
-     ],
-     "hi": [
-      [
-       {
-        "num": "E-320",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-321",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-322",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-323",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-324",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-325",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-326",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-327",
-        "n": "Assembly hall",
-        "t": "hall",
-        "s": "L",
-        "al": "faollar zali akt zal majlis"
-       },
-       {
-        "num": "E-328",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-329",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-330",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-331",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-332",
-        "n": "Conference hall",
-        "t": "hall",
-        "s": "L",
-        "al": "konferensiya"
-       },
-       {
-        "num": "E-333",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-334",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-335",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-336",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-337",
-        "n": "Lecture hall",
-        "t": "hall",
-        "s": "L",
-        "al": ""
-       },
-       {
-        "num": "E-338",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-339",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-340",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E-341",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       }
-      ]
      ]
     }
    }
@@ -974,6 +563,13 @@
     "1": {
      "lo": [
       [
+       {
+        "num": "E1-109",
+        "n": "Department of Accounting and Audit",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
        {
         "num": "E1-101",
         "n": "Lecture room",
@@ -1003,31 +599,10 @@
         "al": ""
        },
        {
-        "num": "E1-105",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E1-106",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E1-107",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E1-108",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
+        "num": "E1-116",
+        "n": "Lecture hall",
+        "t": "hall",
+        "s": "L",
         "al": ""
        },
        {
@@ -1038,71 +613,18 @@
         "al": "hojatxona tualet wc restroom"
        }
       ]
-     ],
-     "hi": [
-      [
-       {
-        "num": "E1-109",
-        "n": "Department of Accounting and Audit",
-        "t": "office",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E1-110",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E1-111",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E1-112",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E1-113",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E1-114",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E1-115",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E1-116",
-        "n": "Lecture hall",
-        "t": "hall",
-        "s": "L",
-        "al": ""
-       }
-      ]
      ]
     },
     "2": {
      "lo": [
       [
+       {
+        "num": "E1-209",
+        "n": "Teachers’ room",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
        {
         "num": "E1-201",
         "n": "Lecture room",
@@ -1132,31 +654,10 @@
         "al": ""
        },
        {
-        "num": "E1-205",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E1-206",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E1-207",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E1-208",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
+        "num": "E1-216",
+        "n": "Lecture hall",
+        "t": "hall",
+        "s": "L",
         "al": ""
        },
        {
@@ -1165,66 +666,6 @@
         "t": "wc",
         "s": "S",
         "al": "hojatxona tualet wc restroom"
-       }
-      ]
-     ],
-     "hi": [
-      [
-       {
-        "num": "E1-209",
-        "n": "Teachers’ room",
-        "t": "office",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E1-210",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E1-211",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E1-212",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E1-213",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E1-214",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E1-215",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E1-216",
-        "n": "Lecture hall",
-        "t": "hall",
-        "s": "L",
-        "al": ""
        }
       ]
      ]
@@ -1237,6 +678,13 @@
     "1": {
      "lo": [
       [
+       {
+        "num": "E2-109",
+        "n": "Department of Economic Theory",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
        {
         "num": "E2-101",
         "n": "Lecture room",
@@ -1266,31 +714,10 @@
         "al": ""
        },
        {
-        "num": "E2-105",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E2-106",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E2-107",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E2-108",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
+        "num": "E2-116",
+        "n": "Lecture hall",
+        "t": "hall",
+        "s": "L",
         "al": ""
        },
        {
@@ -1301,71 +728,18 @@
         "al": "hojatxona tualet wc restroom"
        }
       ]
-     ],
-     "hi": [
-      [
-       {
-        "num": "E2-109",
-        "n": "Department of Economic Theory",
-        "t": "office",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E2-110",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E2-111",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E2-112",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E2-113",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E2-114",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E2-115",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E2-116",
-        "n": "Lecture hall",
-        "t": "hall",
-        "s": "L",
-        "al": ""
-       }
-      ]
      ]
     },
     "2": {
      "lo": [
       [
+       {
+        "num": "E2-209",
+        "n": "Teachers’ room",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
        {
         "num": "E2-201",
         "n": "Lecture room",
@@ -1395,31 +769,10 @@
         "al": "kompyuter"
        },
        {
-        "num": "E2-205",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E2-206",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E2-207",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E2-208",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
+        "num": "E2-216",
+        "n": "Lecture hall",
+        "t": "hall",
+        "s": "L",
         "al": ""
        },
        {
@@ -1428,66 +781,6 @@
         "t": "wc",
         "s": "S",
         "al": "hojatxona tualet wc restroom"
-       }
-      ]
-     ],
-     "hi": [
-      [
-       {
-        "num": "E2-209",
-        "n": "Teachers’ room",
-        "t": "office",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E2-210",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E2-211",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E2-212",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E2-213",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E2-214",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E2-215",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E2-216",
-        "n": "Lecture hall",
-        "t": "hall",
-        "s": "L",
-        "al": ""
        }
       ]
      ]
@@ -1500,6 +793,13 @@
     "1": {
      "lo": [
       [
+       {
+        "num": "E3-109",
+        "n": "Department of World Economy",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
        {
         "num": "E3-101",
         "n": "Lecture room",
@@ -1529,31 +829,10 @@
         "al": ""
        },
        {
-        "num": "E3-105",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E3-106",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E3-107",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E3-108",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
+        "num": "E3-116",
+        "n": "Lecture hall",
+        "t": "hall",
+        "s": "L",
         "al": ""
        },
        {
@@ -1564,71 +843,18 @@
         "al": "hojatxona tualet wc restroom"
        }
       ]
-     ],
-     "hi": [
-      [
-       {
-        "num": "E3-109",
-        "n": "Department of World Economy",
-        "t": "office",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E3-110",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E3-111",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E3-112",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E3-113",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E3-114",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E3-115",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E3-116",
-        "n": "Lecture hall",
-        "t": "hall",
-        "s": "L",
-        "al": ""
-       }
-      ]
      ]
     },
     "2": {
      "lo": [
       [
+       {
+        "num": "E3-209",
+        "n": "Teachers’ room",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
        {
         "num": "E3-201",
         "n": "Lecture room",
@@ -1658,31 +884,10 @@
         "al": ""
        },
        {
-        "num": "E3-205",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E3-206",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E3-207",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E3-208",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
+        "num": "E3-216",
+        "n": "Lecture hall",
+        "t": "hall",
+        "s": "L",
         "al": ""
        },
        {
@@ -1691,66 +896,6 @@
         "t": "wc",
         "s": "S",
         "al": "hojatxona tualet wc restroom"
-       }
-      ]
-     ],
-     "hi": [
-      [
-       {
-        "num": "E3-209",
-        "n": "Teachers’ room",
-        "t": "office",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E3-210",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E3-211",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E3-212",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E3-213",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E3-214",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E3-215",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E3-216",
-        "n": "Lecture hall",
-        "t": "hall",
-        "s": "L",
-        "al": ""
        }
       ]
      ]
@@ -1763,6 +908,13 @@
     "1": {
      "lo": [
       [
+       {
+        "num": "E4-109",
+        "n": "Department of Management",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
        {
         "num": "E4-101",
         "n": "Lecture room",
@@ -1792,31 +944,10 @@
         "al": ""
        },
        {
-        "num": "E4-105",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E4-106",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E4-107",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E4-108",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
+        "num": "E4-116",
+        "n": "Lecture hall",
+        "t": "hall",
+        "s": "L",
         "al": ""
        },
        {
@@ -1827,71 +958,18 @@
         "al": "hojatxona tualet wc restroom"
        }
       ]
-     ],
-     "hi": [
-      [
-       {
-        "num": "E4-109",
-        "n": "Department of Management",
-        "t": "office",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E4-110",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E4-111",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E4-112",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E4-113",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E4-114",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E4-115",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E4-116",
-        "n": "Lecture hall",
-        "t": "hall",
-        "s": "L",
-        "al": ""
-       }
-      ]
      ]
     },
     "2": {
      "lo": [
       [
+       {
+        "num": "E4-209",
+        "n": "Teachers’ room",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
        {
         "num": "E4-201",
         "n": "Lecture room",
@@ -1921,31 +999,10 @@
         "al": ""
        },
        {
-        "num": "E4-205",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E4-206",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E4-207",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E4-208",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
+        "num": "E4-216",
+        "n": "Lecture hall",
+        "t": "hall",
+        "s": "L",
         "al": ""
        },
        {
@@ -1954,66 +1011,6 @@
         "t": "wc",
         "s": "S",
         "al": "hojatxona tualet wc restroom"
-       }
-      ]
-     ],
-     "hi": [
-      [
-       {
-        "num": "E4-209",
-        "n": "Teachers’ room",
-        "t": "office",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E4-210",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E4-211",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E4-212",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E4-213",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E4-214",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E4-215",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
-       {
-        "num": "E4-216",
-        "n": "Lecture hall",
-        "t": "hall",
-        "s": "L",
-        "al": ""
        }
       ]
      ]
