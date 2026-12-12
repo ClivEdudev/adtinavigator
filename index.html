@@ -11,7 +11,8 @@
 <meta property="og:description" content="Find any room in Andijan State Technical Institute in seconds.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=6">
+<script>try{var t=localStorage.getItem('adti-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
 <section id="stage">
@@ -37,6 +38,7 @@
 
 <aside id="panel">
   <header>
+    <button id="theme" class="icon" type="button" aria-label="Theme: automatic"></button>
     <h1>ADTI <span>Navigator</span></h1>
     <p class="sub">Find any room in Andijan State Technical Institute in seconds.</p>
     <p class="note">Prototype with a sample floor plan: the layout and rooms are placeholders until the real plans are added.</p>
@@ -52,6 +54,7 @@
       <input id="q" type="search" placeholder="Room number, office or place" autocomplete="off" aria-controls="res">
       <div id="res" role="listbox" aria-label="Matching rooms"></div>
     </div>
+    <button id="share" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><span>Copy link to this route</span></button>
   </div>
   <div id="chips" aria-label="Quick destinations"></div>
   <section id="sum" aria-live="polite"></section>
@@ -59,6 +62,6 @@
   <p class="foot">At the institute, a QR code at each entrance and corridor would open this page with the start already set. Try it: <a href="#from-208-to-101">start from room 208, go to Admissions</a>.</p>
 </aside>
 
-<script src="js/app.js"></script>
+<script src="js/app.js?v=6"></script>
 </body>
 </html>

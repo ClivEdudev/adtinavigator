@@ -129,7 +129,7 @@ const svg=$('#map');
 function lines(text,max,n){const L=[];let cur='';for(const w of text.split(' ')){const t=cur?cur+' '+w:w;if(t.length>max&&cur){L.push(cur);cur=w}else cur=t}L.push(cur);if(L.length>n){L.length=n;L[n-1]=L[n-1].slice(0,max-1)+'…'}return L.map(l=>l.length>max?l.slice(0,max-1)+'…':l)}
 const V2={
   anim:false,pts:null,w:null,
-  on(b){svg.hidden=!b;if(!b)this.stop()},
+  on(b){svg.style.display=b?'':'none';if(!b)this.stop()},
   route(){this.anim=true;this.stop()},
   view(){this.draw();this.anim=false},
   floorsShown(){return S.view==='all'?(S.rf?[...S.rf].sort((a,b)=>b-a):[4,3,2,1]):[S.view]},
@@ -212,7 +212,7 @@ function go(frame=true){
   const f0=N[a].f,f1=dest.f,secs=horiz/1.2+Math.abs(f1-f0)*18;
   $('#sum').innerHTML=`<div><b>${m(horiz)}</b><span>walking</span></div><div><b>${secs<60?'&lt;1':Math.round(secs/60)} min</b><span>estimated</span></div><div><b>${f0===f1?'Floor '+f1:f0+' → '+f1}</b><span>${f0===f1?'same floor':'floors'}</span></div>`;
   $('#steps').innerHTML=S.steps.map((s,i)=>`<li data-i="${i}" tabindex="0"><i><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[s.k]}</svg></i><span>${esc(s.t)}</span></li>`).join('');
-  V.route();setView('all',frame);
+  V.route();setView('all',frame);writeHash();
 }
 
 function search(t){
@@ -261,11 +261,55 @@ $('#mode').addEventListener('click',()=>{chose2D=mode==='3d';switchMode(mode==='
 
 /* hash, e.g. #from-208-to-101 (what a QR code would open) */
 function readHash(){
-  const h=location.hash.slice(1),f=h.match(/from-(\d+|entrance)/),t=h.match(/to-(\d+)/);let ch=false;
-  if(f&&(f[1]==='entrance'||byId[f[1]])){S.from=f[1];ch=true}
-  if(t&&byId[t[1]]){S.to=t[1];ch=true}
+  const h=decodeURIComponent(location.hash.slice(1));let f=null,t=null,mm;
+  if((mm=h.match(/^from-(.+?)-to-(.+)$/))){f=mm[1];t=mm[2]}
+  else if((mm=h.match(/^from-(.+)$/)))f=mm[1];
+  else if((mm=h.match(/^to-(.+)$/)))t=mm[1];
+  let ch=false;
+  if(f){if(f==='entrance'||f===lobby.id){S.from='entrance';ch=true}else if(byId[f]&&byId[f].type!=='stairs'){S.from=f;ch=true}}
+  if(t&&byId[t]&&byId[t].type!=='stairs'){S.to=t;ch=true}
   return ch;
 }
+const routeHash=()=>`from-${S.from}-to-${S.to}`;
+function writeHash(){try{if(location.hash.slice(1)!==routeHash())history.replaceState(null,'','#'+routeHash())}catch(e){}}
+
+/* copy a link to the current route */
+const shareBtn=$('#share');
+shareBtn.addEventListener('click',async()=>{
+  writeHash();
+  const label=shareBtn.querySelector('span'),url=location.href.split('#')[0]+'#'+routeHash();
+  try{await navigator.clipboard.writeText(url);label.textContent='Link copied'}catch(e){label.textContent=url}
+  setTimeout(()=>{label.textContent='Copy link to this route'},2500);
+});
+
+/* theme: automatic, light or dark (remembered on this device) */
+const root=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)'),themeBtn=$('#theme');
+const hostTheme=root.dataset.theme&&!(()=>{try{return localStorage.getItem('adti-theme')}catch(e){return null}})()?root.dataset.theme:'';
+let themePref='auto';try{const t=localStorage.getItem('adti-theme');if(t==='light'||t==='dark')themePref=t}catch(e){}
+const THEME_ICON={
+  auto:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16z" fill="currentColor" stroke="none"/></svg>',
+  light:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  dark:'<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'
+};
+const THEME_NAME={auto:'automatic',light:'light',dark:'dark'};
+function applyTheme(){
+  if(themePref==='auto'){if(hostTheme)root.dataset.theme=hostTheme;else delete root.dataset.theme}
+  else root.dataset.theme=themePref;
+  themeBtn.innerHTML=THEME_ICON[themePref];
+  themeBtn.setAttribute('aria-label','Theme: '+THEME_NAME[themePref]+'. Click to change.');
+  themeBtn.title='Theme: '+THEME_NAME[themePref];
+}
+themeBtn.addEventListener('click',()=>{
+  themePref={auto:'light',light:'dark',dark:'auto'}[themePref];
+  try{themePref==='auto'?localStorage.removeItem('adti-theme'):localStorage.setItem('adti-theme',themePref)}catch(e){}
+  applyTheme();
+});
+applyTheme();
+const isDark=()=>{const t=root.dataset.theme;return t?t==='dark':mq.matches};
+
+/* close the search list when tapping elsewhere */
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#res')&&e.target!==q&&res.innerHTML){res.innerHTML='';q.value=byId[S.to].label}});
+
 addEventListener('hashchange',()=>{if(readHash())go()});
 
 readHash();
@@ -273,7 +317,7 @@ V=V2;V2.on(true);
 go(false);
 
 /* ---------- 3D view, loaded in the background ---------- */
-window.ADTI={S,R,N,byId,FLOORS,W,D,stage,walkBtn,go,markStep,syncFloorButtons,esc,mode:()=>mode};
+window.ADTI={S,R,N,byId,FLOORS,W,D,stage,walkBtn,go,markStep,syncFloorButtons,esc,isDark,mode:()=>mode};
 function hasGL(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}}
 function loadScript(src){
   return new Promise((ok,no)=>{
@@ -290,7 +334,7 @@ async function boot3D(){
   for(const u of THREE_SRC){if(window.THREE)break;try{await loadScript(u)}catch(e){}}
   if(!window.THREE){status.textContent='The 3D view could not load on this connection, so the 2D map is shown.';return}
   for(const u of ['vendor/RoomEnvironment.js','https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js']){if(window.THREE.RoomEnvironment)break;try{await loadScript(u)}catch(e){}}
-  try{await loadScript('js/scene3d.js')}catch(e){status.textContent='The 3D view could not load, so the 2D map is shown.';return}
+  try{await loadScript('js/scene3d.js?v=6')}catch(e){status.textContent='The 3D view could not load, so the 2D map is shown.';return}
   try{V3=window.ADTI_init3D(window.ADTI)}catch(e){console.error(e);status.textContent='3D view is not available on this device, so the 2D map is shown.';return}
   status.hidden=true;$('#mode').hidden=false;
   if(!chose2D)switchMode('3d');

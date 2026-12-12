@@ -16,7 +16,7 @@ window.ADTI_init3D = function (A) {
   ren.setClearColor(0x000000, 0);
   ren.outputEncoding = THREE.sRGBEncoding;
   ren.toneMapping = THREE.ACESFilmicToneMapping;
-  ren.toneMappingExposure = 1.08;
+  ren.toneMappingExposure = .82;
   ren.shadowMap.enabled = true;
   ren.shadowMap.type = THREE.PCFSoftShadowMap;
   const maxAniso = ren.capabilities.getMaxAnisotropy();
@@ -33,8 +33,8 @@ window.ADTI_init3D = function (A) {
     }
   } catch (e) { hasEnv = false; }
   const cam = new THREE.PerspectiveCamera(32, 1, .5, 1500);
-  scene.add(new THREE.HemisphereLight(lin(0xe4eeff), lin(0xa9b49f), hasEnv ? .35 : .9));
-  const sun = new THREE.DirectionalLight(lin(0xfff0dc), hasEnv ? 1.65 : 1.25);
+  const hemi = new THREE.HemisphereLight(lin(0xe4eeff), lin(0x8f9a86), hasEnv ? .22 : .8); scene.add(hemi);
+  const sun = new THREE.DirectionalLight(lin(0xffecd2), hasEnv ? 1.55 : 1.3);
   sun.position.set(-25, 95, 70); sun.target.position.set(30, 0, 14);
   sun.castShadow = true;
   const sc = sun.shadow.camera; sc.left = -75; sc.right = 75; sc.top = 62; sc.bottom = -62; sc.near = 10; sc.far = 280;
@@ -84,11 +84,11 @@ window.ADTI_init3D = function (A) {
       for (let i = 0; i < 2500; i++) { x.fillStyle = rnd() < .5 ? 'rgba(120,130,145,.12)' : 'rgba(255,255,255,.5)'; x.fillRect(rnd() * n, rnd() * n, 1.5, 1.5); }
     }),
     paving: canvasTex(512, (x, n) => {
-      x.fillStyle = '#b9c0c8'; x.fillRect(0, 0, n, n);
+      x.fillStyle = '#9ea7b1'; x.fillRect(0, 0, n, n);
       const pw = 64, ph = 32;
       for (let r = 0; r < n / ph; r++) {
         const off = (r % 2) * pw / 2;
-        for (let c = -1; c < n / pw + 1; c++) { x.fillStyle = hsl(214, 10, 83 + rnd() * 7); x.fillRect(c * pw + off + 1, r * ph + 1, pw - 2, ph - 2); }
+        for (let c = -1; c < n / pw + 1; c++) { x.fillStyle = hsl(214, 9, 72 + rnd() * 9); x.fillRect(c * pw + off + 1, r * ph + 1, pw - 2, ph - 2); }
       }
     }),
     grass: canvasTex(256, (x, n) => {
@@ -107,28 +107,28 @@ window.ADTI_init3D = function (A) {
     const m = new THREE.MeshStandardMaterial({
       roughness: o.r != null ? o.r : .85, metalness: o.m || 0,
       transparent: !!o.t, opacity: o.t || 1, depthWrite: !o.t,
-      envMapIntensity: o.e != null ? o.e : .7, map: o.map || null
+      envMapIntensity: (o.e != null ? o.e : .7) * (hasEnv ? .55 : 1), map: o.map || null
     });
     m.color.copy(lin(hex));
     if (o.em) { m.emissive.copy(lin(o.em)); m.emissiveIntensity = o.ei != null ? o.ei : 1; }
     return m;
   }
   const MAT = {
-    wall: std(0xf6f7f9, { r: .92, e: .5 }), white: std(0xffffff, { r: .6, e: .6 }), slab: std(0xf9fafb, { r: .8, e: .5 }), plinth: std(0xd5dae0, { r: .9 }),
-    frame: std(0x8e99a8, { r: .35, m: .6, e: 1 }), glass: std(0xbfd8f2, { r: .04, m: .15, t: .24, e: 1.6 }), pane: std(0x8fb2d8, { r: .05, m: .3, t: .6, e: 1.6 }),
-    stair: std(0xeceef1, { r: .7 }), rail: std(0xd3e4f5, { r: .05, t: .3, e: 1.4 }), steel: std(0xb9c1cb, { r: .3, m: .8, e: 1 }),
+    wall: std(0xeceef1, { r: .92, e: .5 }), white: std(0xffffff, { r: .6, e: .6 }), slab: std(0xf1f3f5, { r: .8, e: .5 }), plinth: std(0xd5dae0, { r: .9 }),
+    frame: std(0x8e99a8, { r: .35, m: .6, e: 1 }), glass: std(0x9fc4ea, { r: .04, m: .1, t: .14, e: .7 }), pane: std(0x6f97c4, { r: .05, m: .3, t: .7, e: 1 }),
+    stair: std(0xeceef1, { r: .7 }), rail: std(0xbcd6ef, { r: .05, t: .22, e: .7 }), steel: std(0xb9c1cb, { r: .3, m: .8, e: 1 }),
     wood: std(0xc69a6a, { r: .55 }), woodDark: std(0x7b5638, { r: .6 }), top: std(0xf2f3f5, { r: .45 }),
     fabric: std(0x2b3f7a, { r: .95 }), fabric2: std(0x5d6b85, { r: .95 }), dark: std(0x1c222b, { r: .35, m: .2 }),
     screen: std(0x1f3554, { r: .2, em: 0x2c5aa0, ei: .35 }), whiteboard: std(0xfbfbfb, { r: .3 }), cab: std(0xe3e7ec, { r: .6 }),
     pot: std(0xd8c6a8, { r: .8 }), leaf: std(0xffffff, { r: .8 }), book: std(0xffffff, { r: .8 }), door: std(0xd6b083, { r: .5 }),
     mirror: std(0xdfe8f2, { r: .02, m: .9, e: 1.5 }), part: std(0xdfe4ea, { r: .5 }), rug: std(0x9aa7bd, { r: 1 }),
     hedge: std(0x467f36, { r: 1 }), trunk: std(0x6b4e35, { r: .95 }), crown: std(0xffffff, { r: .9 }), curb: std(0xd3d8de, { r: .9 }),
-    lamp: std(0x3a414d, { r: .4, m: .6 }), lampHead: std(0xffffff, { r: .3, em: 0xfff2cc, ei: .6 }), line: std(0xf4f4f4, { r: .7 }),
+    lamp: std(0x3a414d, { r: .4, m: .6 }), lampHead: std(0xe9edf2, { r: .3, em: 0xfff2cc, ei: .25 }), line: std(0xf4f4f4, { r: .7 }),
     flagB: std(0x0099b5, { r: .8 }), flagW: std(0xffffff, { r: .8 }), flagG: std(0x1eb53a, { r: .8 }), flagR: std(0xce1126, { r: .8 }),
     floorWood: std(0xffffff, { r: .6, map: TEX.wood, e: .5 }), floorTile: std(0xffffff, { r: .35, map: TEX.tile, e: .6 }),
     floorCarpet: std(0xffffff, { r: 1, map: TEX.carpet }), floorVinyl: std(0xffffff, { r: .5, map: TEX.vinyl }),
     paving: std(0xffffff, { r: .95, map: TEX.paving }), grass: std(0xffffff, { r: 1, map: TEX.grass }),
-    asphalt: std(0xffffff, { r: .95, map: TEX.asphalt }), ground: std(0xdfe6ec, { r: 1 })
+    asphalt: std(0xffffff, { r: .95, map: TEX.asphalt }), ground: std(0xb9c3cc, { r: 1 })
   };
   const NOCAST = new Set(['glass', 'pane', 'rail', 'rug', 'line', 'curb', 'mirror']);
 
@@ -447,7 +447,7 @@ window.ADTI_init3D = function (A) {
   /* ---------- route ---------- */
   let RT = null;
   const blueM = basic(0x2563ff), haloM = basic(0x6f9bff, { transparent: true, opacity: .25, depthWrite: false });
-  const ghostM = basic(0x2563ff, { transparent: true, opacity: .3, depthTest: false, depthWrite: false });
+  const ghostM = basic(0x1f5bff, { transparent: true, opacity: .85, depthTest: false, depthWrite: false });
   const dashM = basic(0xffffff);
   const yF = f => yOf(f) + .35;
   function routePts(p) {
@@ -483,9 +483,9 @@ window.ADTI_init3D = function (A) {
     const cp = new THREE.CurvePath();
     for (let i = 1; i < pts.length; i++) cp.add(new THREE.LineCurve3(pts[i - 1], pts[i]));
     const L = cp.getLength(), seg = Math.max(40, Math.ceil(L * 4));
-    const tube = new THREE.Mesh(new THREE.TubeGeometry(cp, seg, .17, 8, false), blueM);
-    const halo = new THREE.Mesh(new THREE.TubeGeometry(cp, seg, .38, 8, false), haloM); halo.renderOrder = 4;
-    const ghost = new THREE.Mesh(new THREE.TubeGeometry(cp, seg, .17, 8, false), ghostM); ghost.renderOrder = 9;
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(cp, seg, .22, 8, false), blueM);
+    const halo = new THREE.Mesh(new THREE.TubeGeometry(cp, seg, .5, 8, false), haloM); halo.renderOrder = 4;
+    const ghost = new THREE.Mesh(new THREE.TubeGeometry(cp, seg, .2, 8, false), ghostM); ghost.renderOrder = 9;
     const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + pts[i].distanceTo(pts[i - 1]));
     const nd = Math.max(1, Math.floor(L / .8));
     const dash = new THREE.InstancedMesh(GEO.box, dashM, nd); dash.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -522,7 +522,7 @@ window.ADTI_init3D = function (A) {
   function frameBox(b) {
     const c = b.getCenter(new THREE.Vector3()), sz = b.getSize(new THREE.Vector3());
     const rad = Math.max(sz.x, sz.z * 1.5, sz.y * 1.5) * .5 + 4;
-    fly(c, rad / Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) / Math.min(1.35, cam.aspect) * .88, TH0, PH0);
+    fly(c, rad / Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) / Math.min(1.35, cam.aspect) * 1.12, TH0, PH0);
   }
   const allBox = new THREE.Box3(new THREE.Vector3(-2, -.5, -1), new THREE.Vector3(W + 2, 3 * EX + IW, D + 5));
   const floorBox = f => new THREE.Box3(new THREE.Vector3(-1, yOf(f) - .5, -1), new THREE.Vector3(W + 1, yOf(f) + IW, D + 3));
@@ -606,6 +606,37 @@ window.ADTI_init3D = function (A) {
       chips.push({ el, p: new THREE.Vector3(r.cx, yOf(r.f) + IW + .5, r.cz) });
     }
   }
+
+
+  /* ---------- day / night (follows the page's light or dark theme) ---------- */
+  for (const k in MAT) { const m = MAT[k]; m.userData.c = m.color.clone(); m.userData.e = m.envMapIntensity; }
+  const EXT = ['paving', 'grass', 'asphalt', 'hedge', 'crown', 'trunk', 'curb', 'line', 'lamp', 'flagB', 'flagW', 'flagG', 'flagR'];
+  const BLD = ['wall', 'white', 'slab', 'plinth', 'frame', 'stair'];
+  const FLOORS_M = ['floorWood', 'floorTile', 'floorCarpet', 'floorVinyl'];
+  const INTERIOR = ['wood', 'woodDark', 'top', 'fabric', 'fabric2', 'cab', 'book', 'leaf', 'pot', 'door', 'whiteboard', 'part', 'rug', 'dark'];
+  const warm = lin(0xffd9a6), nightGlass = lin(0x1b2b52);
+  let night = null;
+  function applyTheme3D() {
+    const dk = A.isDark();
+    if (dk === night) return; night = dk;
+    ren.toneMappingExposure = dk ? 1.05 : .82;
+    hemi.color.copy(lin(dk ? 0x4a5f9e : 0xe4eeff)); hemi.groundColor.copy(lin(dk ? 0x0b1124 : 0x8f9a86)); hemi.intensity = dk ? .55 : (hasEnv ? .22 : .8);
+    sun.color.copy(lin(dk ? 0x9fb3ff : 0xffecd2)); sun.intensity = dk ? .5 : (hasEnv ? 1.55 : 1.3);
+    scene.fog.color.copy(lin(dk ? 0x0e1838 : 0xe9f0f8));
+    MAT.ground.color.copy(lin(dk ? 0x141b33 : 0xb9c3cc));
+    for (const k in MAT) { const m = MAT[k]; m.envMapIntensity = m.userData.e * (dk ? .3 : 1); }
+    for (const k of EXT) MAT[k].color.copy(MAT[k].userData.c).multiplyScalar(dk ? .32 : 1);
+    for (const k of BLD) { const m = MAT[k]; m.color.copy(m.userData.c).multiplyScalar(dk ? .62 : 1); m.emissive.copy(dk ? warm : new THREE.Color(0)); m.emissiveIntensity = dk ? .05 : 0; }
+    for (const k of FLOORS_M) { const m = MAT[k]; m.emissiveMap = dk ? m.map : null; m.emissive.copy(dk ? warm : new THREE.Color(0)); m.emissiveIntensity = dk ? .28 : 0; m.needsUpdate = true; }
+    for (const k of INTERIOR) { const m = MAT[k]; m.emissive.copy(dk ? m.userData.c : new THREE.Color(0)); m.emissiveIntensity = dk ? .22 : 0; }
+    MAT.pane.emissive.copy(dk ? lin(0xffc46e) : new THREE.Color(0)); MAT.pane.emissiveIntensity = dk ? .75 : 0;
+    MAT.glass.color.copy(dk ? nightGlass : MAT.glass.userData.c);
+    MAT.lampHead.emissiveIntensity = dk ? 2.4 : .25;
+    MAT.screen.emissiveIntensity = dk ? 1.1 : .35;
+  }
+  applyTheme3D();
+  new MutationObserver(applyTheme3D).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme3D);
 
   /* ---------- view interface used by app.js ---------- */
   return {
