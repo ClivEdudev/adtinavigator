@@ -173,3 +173,11 @@ select:focus,input:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 
   #status{bottom:72px}
 }
 @media(max-width:480px){#acts .btn{font-size:13px;gap:6px}#reset{display:none}}
+/* opening hours of the destination */
+#hrs{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;background:var(--card,transparent)}
+#hrs b{display:flex;align-items:center;gap:8px;font-size:15px}
+#hrs b i{width:9px;height:9px;border-radius:50%;background:#9aa3b0;flex:none}
+#hrs.open b i{background:#2aa38b;box-shadow:0 0 0 3px rgba(42,163,139,.2)}
+#hrs.shut b i{background:#c2553f}
+#hrs span{font-size:13px;color:var(--mute)}
+#hrs p{margin:4px 0 0;font-size:13px}

@@ -1,6 +1,60 @@
 {
- "version": 1,
- "note": "ADTI Navigator room data. Edit with editor.html, then replace this file.",
+ "version": 2,
+ "note": "Made with the ADTI room details editor. Rooms and hours are sample values until the real ones are entered.",
+ "hours": {
+  "eco": {
+   "days": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "o": "08:30",
+   "c": "17:30",
+   "b": "13:00–14:00"
+  },
+  "ibkt": {
+   "days": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "o": "08:30",
+   "c": "17:30",
+   "b": "13:00–14:00"
+  },
+  "irc": {
+   "days": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "o": "09:00",
+   "c": "18:00",
+   "b": ""
+  },
+  "cafe": {
+   "days": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "o": "08:00",
+   "c": "16:00",
+   "b": ""
+  }
+ },
  "blocks": {
   "eS": {
    "floors": 3,

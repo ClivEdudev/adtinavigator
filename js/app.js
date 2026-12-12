@@ -5,13 +5,14 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-const VERSION='9';
+const VERSION='10';
 
 /* fonts load without blocking the page */
 {const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap';document.head.appendChild(l)}
 
 const GEO=window.ADTI_GEO,{BLD,BLOCKS,toXZ}=GEO;
 const EX=3.6,CW=3,LR='Lecture room';
+let HOURS={};
 const R=[],byId={},SLOTS=[],STAIRS=[],DOORS=[],N={},E={};
 const node=(id,x,z,f,o)=>{N[id]=Object.assign({id,x,z,f},o||{});E[id]=E[id]||[];return id};
 const link=(a,b,w)=>{if(!N[a]||!N[b])return;if(w==null)w=Math.hypot(N[a].x-N[b].x,N[a].z-N[b].z);E[a].push([b,w]);E[b].push([a,w])};
@@ -26,11 +27,14 @@ function addRoom(blk,f,tok,side,cA,cB,out){
   const r={id,num:tok.num,name:tok.n,type:tok.t,alias:tok.al||'',b:blk.b,blk:blk.id,f,side,a0:tok.a0,a1:tok.a1,c0:Math.min(cA,cB),c1:Math.max(cA,cB),cOut:out,
     x0:Math.min(p0.x,p1.x),x1:Math.max(p0.x,p1.x),z0:Math.min(p0.z,p1.z),z1:Math.max(p0.z,p1.z),kind:'room'};
   r.cx=(r.x0+r.x1)/2;r.cz=(r.z0+r.z1)/2;r.depth=Math.abs(cB-cA);
+  r.note=tok.nt||'';
+  if(GEO.HOURS_TYPES.includes(tok.t)){r.hours=tok.h||HOURS[blk.b]||null;r.ownHours=!!tok.h}
   r.label=(tok.num?tok.num+' · ':'')+tok.n;
   r.title=tok.num?'Room '+tok.num+(tok.n===LR?'':' ('+tok.n+')'):'the '+tok.n.toLowerCase();
   R.push(r);byId[id]=r;return r;
 }
 function buildCampus(data){
+  HOURS=data.hours||{};
   for(const blk of BLOCKS)blk.floors=GEO.floorsOf(blk,data);
   for(const k in BLD){BLD[k].id=k;BLD[k].blocks=BLOCKS.filter(b=>b.b===k);BLD[k].floors=Math.max(...BLD[k].blocks.map(b=>b.floors))}
   const junction={};
@@ -339,6 +343,16 @@ V2={
   });
 }
 
+/* ---------- opening hours of the destination ---------- */
+const hrsEl=$('#hrs');
+function showHours(dest){
+  const h=dest&&dest.hours,st=h&&GEO.hoursStatus(h);
+  if(!st&&!(dest&&dest.note)){hrsEl.hidden=true;hrsEl.innerHTML='';return}
+  hrsEl.hidden=false;hrsEl.className=st?(st.open?'open':'shut'):'';
+  hrsEl.innerHTML=(st?`<b><i></i>${esc(st.text)}</b><span>${esc(GEO.hoursText(h))}${dest.ownHours?'':' (building hours)'}</span>`:'')+(dest.note?`<p>${esc(dest.note)}</p>`:'');
+}
+setInterval(()=>{if(S.to&&byId[S.to]&&!hrsEl.hidden)showHours(byId[S.to])},60000);
+
 /* ---------- panel ---------- */
 function go(frame=true){
   const a=nodeOf(S.from),b='c:'+S.to,dest=byId[S.to];
@@ -348,7 +362,7 @@ function go(frame=true){
   if(tab!==S.tab)setTab(tab,false);
   if(a===b){
     S.path=null;S.rf=null;S.steps=[];
-    $('#sum').innerHTML='<div style="grid-column:1/-1"><b>You are already here</b><span>Pick a different destination.</span></div>';$('#steps').innerHTML='';
+    $('#sum').innerHTML='<div style="grid-column:1/-1"><b>You are already here</b><span>Pick a different destination.</span></div>';$('#steps').innerHTML='';showHours(dest);
     V.route();setView('all',frame);return;
   }
   const rt=route(a,b);
@@ -357,6 +371,7 @@ function go(frame=true){
   let horiz=0;for(let i=1;i<rt.p.length;i++){const x=N[rt.p[i-1]],y=N[rt.p[i]];if(x.f===y.f)horiz+=Math.hypot(x.x-y.x,x.z-y.z)}
   const f1=N[b].f,secs=horiz/1.25+(new Set(rt.p.map(k=>N[k].f)).size-1)*18;
   $('#sum').innerHTML=`<div><b>${m(horiz)}</b><span>walking</span></div><div><b>${secs<60?'&lt;1':Math.round(secs/60)} min</b><span>estimated</span></div><div><b>${dest.kind==='room'?'Floor '+f1:'Outdoors'}</b><span>${esc(dest.kind==='room'?BLD[dest.b].short:'Campus')}</span></div>`;
+  showHours(dest);
   $('#steps').innerHTML=S.steps.map((s,i)=>`<li data-i="${i}" tabindex="0"><i><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[s.k]}</svg></i><span>${esc(s.t)}</span></li>`).join('');
   V.route();setView('all',frame);writeHash();
 }
@@ -476,15 +491,31 @@ async function boot3D(){
   if(S.tab!=='campus')setTab(S.tab);
   requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(hideLoader,120)));
 }
+/* the separate editor site sends its draft here for a preview (only into this visitor's own tab) */
+const EDITORS=[location.origin,'https://adtieditor.netlify.app','https://adtinavigator-editor.netlify.app'];
+const okEditor=o=>EDITORS.includes(o)||/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
+function draftFromEditor(){
+  if(!window.opener)return Promise.resolve(null);
+  return new Promise(done=>{
+    const on=e=>{if(!okEditor(e.origin)||!e.data||e.data.type!=='adti-draft'||!e.data.data||!e.data.data.blocks)return;clearTimeout(t);removeEventListener('message',on);done(e.data.data)};
+    const t=setTimeout(()=>{removeEventListener('message',on);done(null)},5000);
+    addEventListener('message',on);
+    try{window.opener.postMessage({type:'adti-ready'},'*')}catch(e){}
+  });
+}
 async function start(){
   progress(12);
   let data=null,draft=false;
-  try{if(localStorage.getItem('adti-preview')==='1'){const d=localStorage.getItem('adti-campus-draft');if(d){data=JSON.parse(d);draft=true}}}catch(e){}
+  if(/[?&]preview=1/.test(location.search)){
+    try{const d=sessionStorage.getItem('adti-session-draft');if(d){data=JSON.parse(d);draft=true}}catch(e){}
+    if(!data){data=await draftFromEditor();if(data){draft=true;try{sessionStorage.setItem('adti-session-draft',JSON.stringify(data))}catch(e){}}}
+  }
+  if(!data)try{if(localStorage.getItem('adti-preview')==='1'){const d=localStorage.getItem('adti-campus-draft');if(d){data=JSON.parse(d);draft=true}}}catch(e){}
   if(!data){
     try{const r=await fetch('data/campus.json?v='+VERSION,{cache:'no-cache'});if(!r.ok)throw new Error(r.status);data=await r.json()}
     catch(e){$('#sum').innerHTML='<div style="grid-column:1/-1"><b>Room data could not load</b><span>data/campus.json is missing or broken.</span></div>';hideLoader();return}
   }
-  if(draft){const bar=$('#draftbar');bar.hidden=false;$('#stopdraft').addEventListener('click',()=>{try{localStorage.removeItem('adti-preview')}catch(e){}location.reload()})}
+  if(draft){const bar=$('#draftbar');bar.hidden=false;$('#stopdraft').addEventListener('click',()=>{try{localStorage.removeItem('adti-preview');sessionStorage.removeItem('adti-session-draft')}catch(e){}location.replace(location.pathname+location.hash)})}
   buildCampus(data);
   progress(30);
   S.to=(R.find(r=>r.blk==='w3'&&r.f===2&&r.type==='hall')||R.find(r=>r.kind==='room')).id;

@@ -43,6 +43,39 @@ window.ADTI_GEO = (function () {
     class: 'Classroom / lecture room', hall: 'Lecture hall / large hall', lab: 'Lab / computer room', office: 'Office / department',
     library: 'Library / reading room', food: 'Canteen / dining', wc: 'Toilets', service: 'Service / storage', entrance: 'Entrance hall (outside door)'
   };
+  /* kinds of room that get opening hours (offices, library, canteen, services) */
+  const HOURS_TYPES = ['office', 'library', 'food', 'service'];
+  const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const DEFAULT_HOURS = { days: [1, 2, 3, 4, 5, 6], o: '08:30', c: '17:30', b: '' };
+  const dayRange = days => {
+    const d = [...(days || [])].sort((a, b) => a - b); if (!d.length) return 'Closed';
+    const out = []; let i = 0;
+    while (i < d.length) { let j = i; while (j + 1 < d.length && d[j + 1] === d[j] + 1) j++; out.push(j - i >= 2 ? DAY_NAMES[d[i] - 1] + '–' + DAY_NAMES[d[j] - 1] : d.slice(i, j + 1).map(x => DAY_NAMES[x - 1]).join(', ')); i = j + 1; }
+    return out.join(', ');
+  };
+  const hoursText = h => !h ? '' : dayRange(h.days) + (h.days && h.days.length ? ' ' + h.o + '–' + h.c + (h.b ? ', lunch ' + h.b : '') : '');
+  /* is it open now, in Tashkent time? → {open, text} */
+  function hoursStatus(h, now) {
+    if (!h || !h.days || !h.days.length || !h.o || !h.c) return null;
+    let wd, mins;
+    try {
+      const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tashkent', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now || new Date());
+      const g = t => (p.find(x => x.type === t) || {}).value;
+      wd = DAY_NAMES.indexOf(g('weekday')) + 1; mins = +g('hour') * 60 + +g('minute');
+    } catch (e) { const d = now || new Date(); wd = (d.getDay() + 6) % 7 + 1; mins = d.getHours() * 60 + d.getMinutes(); }
+    const tm = s => { const m = /^(\d{1,2}):(\d{2})$/.exec(s || ''); return m ? +m[1] * 60 + +m[2] : null; };
+    const o = tm(h.o), c = tm(h.c), br = (h.b || '').split(/[–-]/).map(x => tm(x.trim()));
+    if (o == null || c == null) return null;
+    const today = h.days.includes(wd);
+    if (today && mins >= o && mins < c) {
+      if (br[0] != null && br[1] != null && mins >= br[0] && mins < br[1]) return { open: false, text: 'Lunch break · back at ' + h.b.split(/[–-]/)[1].trim() };
+      if (br[0] != null && br[1] != null && mins < br[0]) return { open: true, text: 'Open now · lunch at ' + h.b.split(/[–-]/)[0].trim() + ', closes ' + h.c };
+      return { open: true, text: 'Open now · closes ' + h.c };
+    }
+    if (today && mins < o) return { open: false, text: 'Closed · opens today at ' + h.o };
+    for (let k = 1; k <= 7; k++) { const d = (wd - 1 + k) % 7 + 1; if (h.days.includes(d)) return { open: false, text: 'Closed · opens ' + (k === 1 ? 'tomorrow' : DAY_NAMES[d - 1]) + ' at ' + h.o }; }
+    return { open: false, text: 'Closed' };
+  }
   const toXZ = (blk, a, c) => blk.axis === 'x' ? { x: a, z: c } : { x: c, z: a };
   const floorsOf = (blk, data) => blk.closed ? (blk.floors || 1) : ((data.blocks[blk.id] && data.blocks[blk.id].floors) || 1);
 
@@ -67,11 +100,11 @@ window.ADTI_GEO = (function () {
       if (len > .5) {
         if (!rooms.length) out.push({ k: 'open', a0: sg.a0, a1: sg.a1 });
         else {
-          const sum = rooms.reduce((s, r) => s + (SIZES[r.s] || 6), 0), k = len / sum;
+          const wt = r => (+r.m > 0 ? +r.m : (SIZES[r.s] || 6)), sum = rooms.reduce((s, r) => s + wt(r), 0), k = len / sum;
           let a = sg.a0;
           for (const r of rooms) {
-            const l = (SIZES[r.s] || 6) * k;
-            out.push({ k: r.t === 'entrance' ? 'lobby' : 'room', t: r.t === 'entrance' ? 'service' : (r.t || 'class'), n: r.n, num: (r.num || '').trim(), al: r.al || '', a0: a, a1: a + l });
+            const l = wt(r) * k;
+            out.push({ k: r.t === 'entrance' ? 'lobby' : 'room', t: r.t === 'entrance' ? 'service' : (r.t || 'class'), n: r.n, num: (r.num || '').trim(), al: r.al || '', h: r.h || null, nt: r.nt || '', a0: a, a1: a + l });
             a += l;
           }
         }
@@ -81,5 +114,5 @@ window.ADTI_GEO = (function () {
     });
     return out;
   }
-  return { BLD, BLOCKS, SIZES, SIZE_NAMES, TYPES, toXZ, floorsOf, segments, tokens };
+  return { BLD, BLOCKS, SIZES, SIZE_NAMES, TYPES, HOURS_TYPES, DAY_NAMES, DEFAULT_HOURS, dayRange, hoursText, hoursStatus, toXZ, floorsOf, segments, tokens };
 })();

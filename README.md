@@ -34,7 +34,7 @@ netlify deploy --prod --dir .
 | `js/app.js` | Routing, directions, search, building tabs, the 2D map |
 | `js/geo.js` | Building shapes, staircases and how rooms are laid out |
 | `data/campus.json` | Every room on every floor (made with the editor) |
-| `editor.html`, `js/editor.js`, `css/editor.css` | The room details editor |
+| `editor.html`, `config.js`, `js/editor.js`, `css/editor.css` | The room details editor |
 | `js/scene3d.js` | The 3D view of one building at a time, route drawing and camera |
 | `vendor/three.min.js` | three.js r128, bundled so the site doesn't depend on outside CDNs |
 | `vendor/RoomEnvironment.js` | Soft studio lighting and reflections for the 3D view |
@@ -53,12 +53,16 @@ https://YOUR-SITE.netlify.app/#from-r-e-208-to-r-e-101
 
 ## Filling in the real rooms
 
-Open **/editor.html** on the site (there is a "Room details editor" link at the bottom of the side panel). It asks one question at a time:
+Use the room details editor: `/editor.html` on this site, or the separate editor site (its own zip, `adti-editor-site`). Both do the same thing:
 
-1. How many floors each building has.
-2. For every building, floor and side of the corridor: the rooms in order, with number, name, kind of room, rough size and other search words (Uzbek or Russian names). Staircases and the places where the wings join are fixed and shown between the lists. A live floor plan shows where you are.
-3. A review page that flags repeated numbers, buildings with no entrance, and rooms without numbers.
+1. Floors of each building, then the opening hours of each building.
+2. For every building, floor and side of the corridor: the rooms in order (number, name, kind, size). Under … each room also takes search words, an exact length in metres from the official plan, a note for visitors, and its own opening hours (offices, library, canteen and service rooms).
+3. Review, then **Publish now** (saves `data/campus.json` to GitHub with a fine-grained token) or download the file and upload it into `data` yourself.
 
-Everything saves on the device you type on. **Preview in navigator** opens the site with your draft (a bar at the top says it is a preview). When you're done, **Download campus.json** and upload it into the `data` folder of the GitHub repository, replacing the old file. Netlify redeploys on its own.
+Time savers: paste a list, number a whole side, copy another floor with numbers moved up, undo/redo, find any room, and a CSV spreadsheet to fill in with Excel and load back.
 
-All room data lives in `data/campus.json`; the building shapes and staircases are in `js/geo.js`. The 3D views, 2D plan, search, routing and directions all read from these two files. Rooms in the sample data are placeholders until the real ones are entered.
+Visitors see the hours of offices, the library and the canteen when they pick one: "Open now · closes 17:30" or "Closed · opens Mon at 08:30", in Tashkent time.
+
+The separate editor site sends previews with `?preview=1`. The navigator only accepts them from the addresses in the `EDITORS` list in `js/app.js` (`adtieditor.netlify.app` and `adtinavigator-editor.netlify.app`). `netlify.toml` lets other sites read `data/campus.json` and `js/geo.js`.
+
+All room data lives in `data/campus.json`; the building shapes and staircases are in `js/geo.js`. Rooms and hours in the sample data are placeholders until the real ones are entered.
