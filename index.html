@@ -12,7 +12,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="vendor/three.min.js" as="script">
-<link rel="stylesheet" href="css/style.css?v=8">
+<link rel="stylesheet" href="css/style.css?v=9">
 <script>try{var t=localStorage.getItem('adti-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -20,7 +20,7 @@
   <svg id="map" style="display:none" role="img" aria-label="Floor map with the route drawn on it" preserveAspectRatio="xMidYMid meet"></svg>
   <canvas id="c" hidden aria-label="3D model of the institute building with the route drawn on it"></canvas>
   <div id="ov" hidden></div>
-  <div id="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Building map</div>
+  <div id="tabs" role="tablist" aria-label="Campus or building"></div>
   <div id="floors" role="group" aria-label="Floor">
     <button data-v="all" aria-pressed="true">All</button>
     <button data-v="4" aria-pressed="false">4</button>
@@ -30,7 +30,6 @@
   </div>
   <p id="status" hidden></p>
   <div id="acts">
-    <button id="mode" class="btn" hidden>2D map</button>
     <button id="reset" class="btn">Reset view</button>
     <button id="walk" class="btn pri">Walk me there</button>
   </div>
@@ -43,6 +42,7 @@
 </section>
 
 <aside id="panel">
+  <div id="draftbar" hidden>Previewing your edits from the room editor. <button id="stopdraft" type="button">Stop preview</button></div>
   <header>
     <button id="theme" class="icon" type="button" aria-label="Theme: automatic"></button>
     <h1>ADTI <span>Navigator</span></h1>
@@ -65,9 +65,11 @@
   <div id="chips" aria-label="Quick destinations"></div>
   <section id="sum" aria-live="polite"></section>
   <ol id="steps"></ol>
-  <p class="foot">At the institute, a QR code at each entrance and corridor would open this page with the start already set. Try it: <a href="#from-208-to-101">start from room 208, go to Admissions</a>.</p>
+  <p class="foot">At the institute, a QR code at each entrance and corridor would open this page with the start already set. Try it: <a href="#from-r-e-208-to-r-e-104">start from room E-208, go to Admissions</a>.</p>
+  <p class="foot"><a href="editor.html">Room details editor</a> · fill in the real rooms of every building.</p>
 </aside>
 
-<script src="js/app.js?v=8"></script>
+<script src="js/geo.js?v=9"></script>
+<script src="js/app.js?v=9"></script>
 </body>
 </html>

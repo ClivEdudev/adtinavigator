@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ADTI room details</title>
+<meta name="claude:search" content="A question-by-question editor for filling in the real rooms of every building and floor of a university campus, with a live floor-plan diagram, autosave, a preview in the navigator and a JSON export. Like a setup wizard or data-entry form for an indoor map.">
+<meta name="theme-color" content="#121a2b">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/editor.css?v=9">
+<script>try{var t=localStorage.getItem('adti-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <a href="index.html" class="back" aria-label="Back to the navigator">&larr;</a>
+    <div><h1>ADTI <span>room details</span></h1><p>Answer one question at a time. Everything saves on this device as you type.</p></div>
+  </div>
+  <div class="acts">
+    <span id="saved" class="saved" aria-live="polite"></span>
+    <a id="preview" class="btn" href="index.html" target="_blank" rel="noopener">Preview in navigator</a>
+    <button id="toReview" class="btn pri" type="button">Finish and export</button>
+  </div>
+</header>
+<div class="prog"><i id="bar"></i></div>
+<main class="wrap">
+  <nav id="outline" aria-label="Questions"></nav>
+  <select id="jump" aria-label="Jump to a question"></select>
+  <section id="card" class="card" aria-live="polite"></section>
+</main>
+<script src="js/geo.js?v=9"></script>
+<script src="js/editor.js?v=9"></script>
+</body>
+</html>

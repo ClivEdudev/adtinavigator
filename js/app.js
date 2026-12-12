@@ -1,159 +1,110 @@
-/* ADTI Navigator: campus data, routing, directions, 2D site plan and the side panel.
-   The 3D view lives in js/scene3d.js and is loaded in the background. */
+/* ADTI Navigator: routing, directions, the 2D campus plan and the side panel.
+   Rooms come from data/campus.json (edit them with editor.html); building positions come from js/geo.js.
+   The 3D building view lives in js/scene3d.js and is loaded in the background. */
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const VERSION='9';
 
 /* fonts load without blocking the page */
 {const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap';document.head.appendChild(l)}
 
-/* =====================================================================
-   CAMPUS (sample interiors: replace room lists with the real ones)
-   Coordinates are metres. x runs along the long main building from its
-   north-west end (x=0) to the south-east end near the main gate (x=150).
-   z runs across: north-east is negative z, south-west (the wings) positive z.
-   ===================================================================== */
-const EX=3.6,CW=3;           // storey height, corridor width
-const BLD={
-  eco:{name:'Faculty of Economics and Management',short:'Economics building',uz:"Iqtisodiyot va boshqaruv fakulteti",code:'E',floors:3,alias:'iqtisodiyot boshqaruv economics management bosh bino main'},
-  ibkt:{name:'IBKT faculty',short:'IBKT building',uz:'IBKT fakulteti',code:'K',floors:3,alias:'ibkt kompyuter texnologiyalari computer it fakultet'},
-  irc:{name:'Information Resource Centre',short:'ARM (library)',uz:'Axborot resurs markazi',code:'L',floors:2,alias:'arm axborot resurs markazi kutubxona library irc biblioteka'},
-  cafe:{name:'Cafeteria',short:'Cafeteria',uz:'Oshxona',code:'C',floors:1,alias:'oshxona stolovaya cafe canteen ovqat food'},
-  dorm:{name:'Student dormitory',short:'Dormitory',uz:'Talabalar turar joyi',floors:5,closed:true,alias:'yotoqxona dorm dormitory turar joy obshejitie'}
-};
-/* band tokens: a room, a staircase, an open area (corridor junction) or an entrance lobby */
-const LR='Lecture room';
-const rm=(l,t,n,al)=>({l,k:'room',t:t||'class',n:n||(t==='hall'?'Lecture hall':LR),al:al||''});
-const st=()=>({l:9,k:'stairs'});
-const op=l=>({l,k:'open'});
-const lob=(l,n)=>({l,k:'lobby',n});
-const WCR=()=>rm(6,'wc','Toilets','hojatxona tualet wc restroom');
-const six=n=>Array.from({length:n},()=>rm(6));
-/* blocks: axis 'x' or 'z'; a0..a1 along the axis, c0..c1 across; lo band is on the c0 side */
-const BLOCKS=[
-  {id:'eS',b:'eco',axis:'x',a0:0,a1:150,c0:0,c1:13,floors:3,
-    lo:f=>[
-      rm(6,'office',['',"Dean's office",'Rector’s office','Department of Finance'][f],'dekan dekanat rektor'),
-      rm(6,'office',['','Deputy dean','Vice-rector','Department of Banking'][f]),WCR(),st(),
-      rm(6,'office',['','Accounting','Department of Economics','Department of Statistics'][f],['','buxgalteriya kassa','',''][f]),
-      rm(6,'office',['','Admissions office','',''][f]||LR,['','qabul admission',''][f]||''),...six(3),rm(6,'lab','Computer class','kompyuter'),rm(9,'hall'),
-      f===1?lob(6,'main entrance'):rm(6),
-      rm(6,f===1?'service':'class',f===1?'Cloakroom':LR,f===1?'garderob':''),...six(2),
-      rm(6,'office',['','Student affairs office','Department of Management','Department of Marketing'][f]),...six(2),rm(9),st(),WCR(),
-      rm(6,'office',['','Medical room','Methodology office','Research office'][f],f===1?'tibbiyot doctor':''),rm(6,f===1?'service':'class',f===1?'Security':LR)],
-    hi:f=>f<=2?[op(12),...six(5),op(12),...six(4),op(12),...six(4),op(12),...six(4)]
-              :[...six(7),rm(12,'hall','Assembly hall','faollar zali akt zal majlis'),...six(4),rm(12,'hall','Conference hall','konferensiya'),...six(4),rm(12,'hall'),...six(4)]},
-  ...[0,42,78,114].map((c0,k)=>({id:'w'+(k+1),b:'eco',axis:'z',a0:13,a1:67,c0,c1:c0+12,floors:2,wing:k+1,
-    lo:f=>[...six(3),f===2&&k===1?rm(6,'lab','Computer class','kompyuter'):rm(6),...six(4),WCR()],
-    hi:f=>[rm(6,'office',f===1?['Department of Accounting and Audit','Department of Economic Theory','Department of World Economy','Department of Management'][k]:'Teachers’ room'),...six(6),rm(12,'hall')]})),
-  {id:'ib',b:'ibkt',axis:'x',a0:126,a1:160,c0:-40,c1:-26,floors:3,
-    lo:f=>[st(),rm(6,f===1?'office':'lab',f===1?"Dean's office (IBKT)":'Computer lab',f===1?'dekan dekanat':'kompyuter'),rm(6,f===1?'office':'lab',f===1?'Deputy dean (IBKT)':'Computer lab','kompyuter'),rm(6),rm(7,'wc','Toilets','hojatxona tualet wc')],
-    hi:f=>[rm(7),rm(7,'lab',f===1?'Electronics lab':'Computer lab','elektronika kompyuter'),f===1?lob(6,'entrance'):rm(6),rm(7),rm(7,'office',['','Department of Computer Engineering','Department of Information Technology','Department of Intelligent Systems'][f])]},
-  {id:'ir',b:'irc',axis:'x',a0:48,a1:78,c0:-46,c1:-30,floors:2,
-    lo:f=>[st(),rm(9,f===1?'office':'lab',f===1?'Catalogue and help desk':'Computer room','katalog kompyuter'),rm(12,'library',f===1?'Reading hall':'Reading hall 2','oqish zali kutubxona library')],
-    hi:f=>[rm(9,'library',f===1?'Electronic library':'Periodicals','elektron kutubxona jurnal'),f===1?lob(6,'entrance'):rm(6,'office','Director of ARM'),rm(15,'library',f===1?'Book stacks':'Quiet study hall','kitoblar fond')]},
-  {id:'cf',b:'cafe',axis:'x',a0:6,a1:32,c0:-52,c1:-36,floors:1,open:true,
-    rooms:[rm(20,'food','Dining hall','oshxona ovqat stolovaya'),rm(6,'service','Kitchen','oshxona')]},
-  {id:'dm',b:'dorm',axis:'x',a0:86,a1:122,c0:-54,c1:-36,floors:5,closed:true}
-];
-for(const k in BLD){BLD[k].id=k;BLD[k].blocks=BLOCKS.filter(b=>b.b===k)}
-const toXZ=(blk,a,c)=>blk.axis==='x'?{x:a,z:c}:{x:c,z:a};
-
-/* ---------- rooms, slots and the walking graph ---------- */
-const R=[],byId={},SLOTS=[],STAIRS=[],DOORS=[];
-const N={},E={};
+const GEO=window.ADTI_GEO,{BLD,BLOCKS,toXZ}=GEO;
+const EX=3.6,CW=3,LR='Lecture room';
+const R=[],byId={},SLOTS=[],STAIRS=[],DOORS=[],N={},E={};
 const node=(id,x,z,f,o)=>{N[id]=Object.assign({id,x,z,f},o||{});E[id]=E[id]||[];return id};
-const link=(a,b,w)=>{if(w==null)w=Math.hypot(N[a].x-N[b].x,N[a].z-N[b].z);E[a].push([b,w]);E[b].push([a,w])};
-const counters={};
-const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-function addRoom(blk,f,tok,side,sa0,sa1,cA,cB,cOut){
-  const B=BLD[blk.b],code=B.code+(blk.wing||''),key=code+f;counters[key]=(counters[key]||0)+1;
-  const num=B.code==='L'||B.code==='C'?'':String(f*100+counters[key]);
-  const id=num?code+num:slug(tok.n)+'-'+blk.id+f;
-  const p0=toXZ(blk,sa0,cA),p1=toXZ(blk,sa1,cB);
-  const r={id,num,code,name:tok.n,type:tok.t,alias:tok.al||'',b:blk.b,blk:blk.id,f,side,a0:sa0,a1:sa1,c0:Math.min(cA,cB),c1:Math.max(cA,cB),cOut,
+const link=(a,b,w)=>{if(!N[a]||!N[b])return;if(w==null)w=Math.hypot(N[a].x-N[b].x,N[a].z-N[b].z);E[a].push([b,w]);E[b].push([a,w])};
+const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+
+/* ---------- build rooms and the walking graph from the room data ---------- */
+function addRoom(blk,f,tok,side,cA,cB,out){
+  let id=tok.num?'r-'+slug(tok.num):slug(tok.n)+'-'+blk.id+f;
+  if(!id||id==='r-')id='room-'+blk.id+f;
+  if(byId[id]){let k=2;while(byId[id+'-'+k])k++;id=id+'-'+k}
+  const p0=toXZ(blk,tok.a0,cA),p1=toXZ(blk,tok.a1,cB);
+  const r={id,num:tok.num,name:tok.n,type:tok.t,alias:tok.al||'',b:blk.b,blk:blk.id,f,side,a0:tok.a0,a1:tok.a1,c0:Math.min(cA,cB),c1:Math.max(cA,cB),cOut:out,
     x0:Math.min(p0.x,p1.x),x1:Math.max(p0.x,p1.x),z0:Math.min(p0.z,p1.z),z1:Math.max(p0.z,p1.z),kind:'room'};
   r.cx=(r.x0+r.x1)/2;r.cz=(r.z0+r.z1)/2;r.depth=Math.abs(cB-cA);
-  r.label=(num?code+'-'+num+' · ':'')+tok.n;
-  r.title=num?'Room '+code+'-'+num+(tok.n===LR?'':' ('+tok.n+')'):'the '+tok.n.toLowerCase();
+  r.label=(tok.num?tok.num+' · ':'')+tok.n;
+  r.title=tok.num?'Room '+tok.num+(tok.n===LR?'':' ('+tok.n+')'):'the '+tok.n.toLowerCase();
   R.push(r);byId[id]=r;return r;
 }
-for(const blk of BLOCKS){
-  const B=BLD[blk.b];
-  if(blk.closed)continue;
-  const mid=(blk.c0+blk.c1)/2,cLo=mid-CW/2,cHi=mid+CW/2;
-  for(let f=1;f<=blk.floors;f++){
-    if(blk.open){
-      let a=blk.a0;const ids=[];
-      for(const tok of blk.rooms){
-        const r=addRoom(blk,f,tok,'all',a,a+tok.l,blk.c0,blk.c1,blk.c0);
-        const p=toXZ(blk,(a+a+tok.l)/2,mid);node('c:'+r.id,p.x,p.z,f,{t:'room',r});ids.push(r);
-        SLOTS.push({blk,f,side:'all',k:'room',a0:a,a1:a+tok.l,c0:blk.c0,c1:blk.c1,r});a+=tok.l;
+function buildCampus(data){
+  for(const blk of BLOCKS)blk.floors=GEO.floorsOf(blk,data);
+  for(const k in BLD){BLD[k].id=k;BLD[k].blocks=BLOCKS.filter(b=>b.b===k);BLD[k].floors=Math.max(...BLD[k].blocks.map(b=>b.floors))}
+  const junction={};
+  for(const blk of BLOCKS){
+    if(blk.closed)continue;
+    const mid=(blk.c0+blk.c1)/2,cLo=mid-CW/2,cHi=mid+CW/2,b=blk.b;
+    for(let f=1;f<=blk.floors;f++){
+      if(blk.open){
+        const rs=[];
+        for(const tok of GEO.tokens(blk,f,'all',data)){
+          if(tok.k==='open')continue;
+          const r=addRoom(blk,f,tok,'all',blk.c0,blk.c1,blk.c0);
+          const p=toXZ(blk,(tok.a0+tok.a1)/2,mid);node('c:'+r.id,p.x,p.z,f,{t:'room',r,b});rs.push(r);
+          SLOTS.push({blk,f,side:'all',k:'room',a0:tok.a0,a1:tok.a1,c0:blk.c0,c1:blk.c1,r});
+        }
+        for(let i=1;i<rs.length;i++)link('c:'+rs[i-1].id,'c:'+rs[i].id);
+        continue;
       }
-      for(let i=1;i<ids.length;i++)link('c:'+ids[i-1].id,'c:'+ids[i].id);
-      continue;
-    }
-    const cor=new Set([blk.a0+.5,blk.a1-.5]);
-    const pend=[];
-    for(const side of ['lo','hi']){
-      let a=blk.a0;
-      const cA=side==='lo'?blk.c0:cHi,cB=side==='lo'?cLo:blk.c1;
-      const out=side==='lo'?blk.c0:blk.c1,edge=side==='lo'?cLo:cHi,dir=side==='lo'?-1:1,bm=(cA+cB)/2,depth=cB-cA;
-      for(const tok of blk[side](f)){
-        const s={blk,f,side,k:tok.k,a0:a,a1:a+tok.l,c0:cA,c1:cB,out,edge,dir,depth,tok};
-        a+=tok.l;SLOTS.push(s);
-        const am=(s.a0+s.a1)/2;
-        if(tok.k==='room'){
-          const r=addRoom(blk,f,tok,side,s.a0,s.a1,cA,cB,out);s.r=r;
-          const pc=toXZ(blk,am,bm),pd=toXZ(blk,am,edge);
-          node('c:'+r.id,pc.x,pc.z,f,{t:'room',r});node('d:'+r.id,pd.x,pd.z,f,{t:'door',r});
-          r.door=pd;link('c:'+r.id,'d:'+r.id);cor.add(am);pend.push(['d:'+r.id,am]);
-        }else if(tok.k==='stairs'){
-          const key=blk.id+side+s.a0,da=s.a0+1;
-          const pl=toXZ(blk,da,edge+dir*1.2),pd=toXZ(blk,da,edge);
-          const ln=node('st:'+key+':'+f,pl.x,pl.z,f,{t:'stairs',slot:s,name:'stairs'});
-          const dn=node('sd:'+key+':'+f,pd.x,pd.z,f,{t:'sdoor',slot:s});
-          link(ln,dn);cor.add(da);pend.push([dn,da]);s.key=key;STAIRS.push(s);
-        }else{
-          const pc=toXZ(blk,am,bm);
-          const on=node('op:'+blk.id+side+s.a0+':'+f,pc.x,pc.z,f,{t:'open',slot:s});s.node=on;
-          cor.add(am);pend.push([on,am]);
-          if(tok.k==='lobby'){
-            const pe=toXZ(blk,am,out);
-            const en=node('ed:'+blk.id+':'+side+s.a0,pe.x,pe.z,f,{t:'edoor',b:blk.b,name:tok.n});
-            link(en,on);DOORS.push({blk,side,a:am,c:out,f,node:en});
+      const cor=new Set([blk.a0+.5,blk.a1-.5]),pend=[];
+      for(const side of ['lo','hi']){
+        const cA=side==='lo'?blk.c0:cHi,cB=side==='lo'?cLo:blk.c1;
+        const out=side==='lo'?blk.c0:blk.c1,edge=side==='lo'?cLo:cHi,dir=side==='lo'?-1:1,bm=(cA+cB)/2,depth=cB-cA;
+        for(const tok of GEO.tokens(blk,f,side,data)){
+          const s={blk,f,side,k:tok.k,a0:tok.a0,a1:tok.a1,c0:cA,c1:cB,out,edge,dir,depth,tok};
+          SLOTS.push(s);
+          const am=(s.a0+s.a1)/2;
+          if(tok.k==='room'){
+            const r=addRoom(blk,f,tok,side,cA,cB,out);s.r=r;
+            const pc=toXZ(blk,am,bm),pd=toXZ(blk,am,edge);
+            node('c:'+r.id,pc.x,pc.z,f,{t:'room',r,b});node('d:'+r.id,pd.x,pd.z,f,{t:'door',r,b});
+            link('c:'+r.id,'d:'+r.id);cor.add(am);pend.push(['d:'+r.id,am]);
+          }else if(tok.k==='stairs'){
+            const key=blk.id+side+s.a0,da=s.a0+1;
+            const pl=toXZ(blk,da,edge+dir*1.2),pd=toXZ(blk,da,edge);
+            const ln=node('st:'+key+':'+f,pl.x,pl.z,f,{t:'stairs',slot:s,b});
+            const dn=node('sd:'+key+':'+f,pd.x,pd.z,f,{t:'sdoor',slot:s,b});
+            link(ln,dn);cor.add(da);pend.push([dn,da]);s.key=key;STAIRS.push(s);
+          }else{
+            const pc=toXZ(blk,am,bm);
+            const on=node('op:'+blk.id+side+Math.round(s.a0*10)+':'+f,pc.x,pc.z,f,{t:'open',slot:s,b});s.node=on;
+            cor.add(am);pend.push([on,am]);
+            if(tok.wing)junction[tok.wing+':'+f]=on;
+            if(tok.k==='lobby'){
+              const pe=toXZ(blk,am,out);
+              const en=node('ed:'+blk.id+':'+side+Math.round(s.a0*10),pe.x,pe.z,f,{t:'edoor',b,name:tok.n.toLowerCase().includes('entrance')?tok.n.toLowerCase():'entrance'});
+              link(en,on);DOORS.push({blk,side,a:am,c:out,f,node:en,x:pe.x,z:pe.z});
+            }
           }
         }
       }
+      const as=[...cor].sort((p,q)=>p-q);
+      as.forEach((a,i)=>{const p=toXZ(blk,a,mid);node(`k:${blk.id}:${f}:${a}`,p.x,p.z,f,{t:'cor',b});if(i)link(`k:${blk.id}:${f}:${as[i-1]}`,`k:${blk.id}:${f}:${a}`)});
+      for(const [n,a] of pend)link(n,`k:${blk.id}:${f}:${a}`);
     }
-    const as=[...cor].sort((p,q)=>p-q);
-    as.forEach((a,i)=>{const p=toXZ(blk,a,mid);node(`k:${blk.id}:${f}:${a}`,p.x,p.z,f,{t:'cor',blk:blk.id});if(i)link(`k:${blk.id}:${f}:${as[i-1]}`,`k:${blk.id}:${f}:${a}`)});
-    for(const [n,a] of pend)link(n,`k:${blk.id}:${f}:${a}`);
   }
+  for(const s of STAIRS){const up=STAIRS.find(u=>u.key===s.key&&u.f===s.f+1);if(up)link('st:'+s.key+':'+s.f,'st:'+up.key+':'+up.f,10)}
+  for(const w of BLOCKS.filter(b=>b.wing))for(let f=1;f<=w.floors;f++)link(`k:${w.id}:${f}:${w.a0+.5}`,junction[w.id+':'+f]);
+  /* fixed outer doors: the main building's south-east end and the cafeteria */
+  {const e=node('ed:eS:end',150.3,6.5,1,{t:'edoor',b:'eco',name:'south-east entrance'});link(e,'k:eS:1:149.5');}
+  {const cf=BLOCKS.find(b=>b.id==='cf'),dr=R.find(r=>r.blk==='cf'&&r.f===1&&14>=r.a0&&14<=r.a1)||R.find(r=>r.blk==='cf');
+   if(dr){const e=node('ed:cf',14,cf.c1+.3,1,{t:'edoor',b:'cafe',name:'entrance'});link(e,'c:'+dr.id);DOORS.push({blk:cf,side:'all',a:14,c:cf.c1,f:1,node:e,x:14,z:cf.c1,fixed:true})}}
+  /* outdoor places */
+  const addPlace=(id,name,x,z,alias,title)=>{const r={id,num:'',name,type:'place',alias,b:null,f:1,kind:'place',cx:x,cz:z,label:name,title:title||'the '+name.toLowerCase()};R.push(r);byId[id]=r;node('c:'+id,x,z,1,{t:'place',r})};
+  addPlace('dormitory','Student dormitory',104,-35.6,'yotoqxona dorm turar joy obshejitie');
+  addPlace('stadium','Stadium',82,-74,'stadion futbol football sport maydon arena','the stadium');
+  /* campus paths: one walkway from the main gate with a spur to every front door */
+  const walk=[['gate',168],['o1',156],['oDM',104],['oST',82],['oCF',14]];
+  for(const [id,x] of walk)node(id,x,-14,1,{t:id==='gate'?'gate':'out'});
+  for(const d of DOORS){if(d.fixed)continue;const front=(d.blk.id==='eS'&&d.side==='lo')||(['ib','ir'].includes(d.blk.id)&&d.side==='hi');
+    if(front){const id='sp:'+d.node;node(id,d.x,-14,1,{t:'out'});link(id,d.node);walk.push([id,d.x])}}
+  walk.sort((p,q)=>q[1]-p[1]).forEach((w,i,arr)=>{if(i)link(arr[i-1][0],w[0])});
+  node('oSE',156,6.5,1,{t:'out'});node('oST2',82,-60,1,{t:'out'});
+  [['o1','oSE'],['oSE','ed:eS:end'],['oST','oST2'],['oST2','c:stadium'],['oDM','c:dormitory'],['oCF','ed:cf']].forEach(([a,b])=>link(a,b));
 }
-/* stairs between floors */
-for(const s of STAIRS){const up=STAIRS.find(u=>u.key===s.key&&u.f===s.f+1);if(up)link('st:'+s.key+':'+s.f,'st:'+up.key+':'+up.f,10)}
-/* wings join the main building's corridor through the open junctions */
-for(const w of BLOCKS.filter(b=>b.wing))for(let f=1;f<=w.floors;f++){
-  const xm=(w.c0+w.c1)/2,jn=Object.keys(N).find(k=>k.startsWith('op:eShi')&&N[k].f===f&&Math.abs(N[k].x-xm)<.01);
-  link(`k:${w.id}:${f}:${w.a0+.5}`,jn);
-}
-/* outer doors at the main building's south-east end */
-{const e=node('ed:eS:end',150.3,6.5,1,{t:'edoor',b:'eco',name:'south-east entrance'});link(e,'k:eS:1:149.5');}
-/* cafeteria door, dining hall to kitchen already linked */
-{const e=node('ed:cf',14,-35.7,1,{t:'edoor',b:'cafe',name:'entrance'});link(e,'c:'+R.find(r=>r.blk==='cf'&&r.name==='Dining hall').id)}
-
-/* outdoor places that are destinations too */
-function addPlace(id,name,x,z,alias,title){const r={id,num:'',name,type:'place',alias,b:null,f:1,kind:'place',cx:x,cz:z,label:name,title:title||'the '+name.toLowerCase()};R.push(r);byId[id]=r;node('c:'+id,x,z,1,{t:'place',r});return r}
-addPlace('dormitory','Student dormitory',104,-35.6,'yotoqxona dorm turar joy obshejitie');
-addPlace('stadium','Stadium',82,-74,'stadion futbol football sport maydon arena','the stadium');
-
-/* campus paths from the main gate */
-const OUT=[['gate',168,-14],['o1',156,-14],['oSE',156,6.5],['oIB',143,-14],['oDM',104,-14],['oST',82,-14],['oST2',82,-60],['oEC',75,-14],['oIR',60,-14],['oCF',14,-14]];
-for(const [id,x,z] of OUT)node(id,x,z,1,{t:id==='gate'?'gate':'out',name:id==='gate'?'Main gate':''});
-[['gate','o1'],['o1','oIB'],['oIB','oDM'],['oDM','oST'],['oST','oEC'],['oEC','oIR'],['oIR','oCF'],['o1','oSE'],['oSE','ed:eS:end'],['oST','oST2'],['oST2','c:stadium'],['oDM','c:dormitory'],['oCF','ed:cf']].forEach(([a,b])=>link(a,b));
-for(const d of DOORS){const o={eS:'oEC',ib:'oIB',ir:'oIR'}[d.blk.id];if(o)link(o,d.node)}
 
 function route(a,b){
   const dist={},prev={},done=new Set();
@@ -174,7 +125,7 @@ function route(a,b){
 const m=x=>Math.max(1,Math.round(x))+' m';
 const outdoor=n=>n.t==='out'||n.t==='gate'||n.t==='place';
 function directions(p){
-  const n=p.length,s=N[p[0]],dN=N[p[n-1]],dest=dN.r;
+  const n=p.length,s=N[p[0]],dest=N[p[n-1]].r;
   const sName=s.t==='gate'?'the main gate':s.r.title;
   const out=[{k:'start',t:'Start at '+sName,end:0}];
   let acc=0,ph=null,leftStairs=false,intoStairs=false,arrived=false;
@@ -191,13 +142,8 @@ function directions(p){
     const len=Math.hypot(b.x-a.x,b.z-a.z);
     if(len<.01)continue;
     const h={x:(b.x-a.x)/len,z:(b.z-a.z)/len};
-    /* entering or leaving a building */
-    if(b.t==='edoor'&&outdoor(a)){
-      flush(`${acc>3?`walk ${m(acc)} and enter`:'enter'} the ${BLD[b.b].name} by the ${b.name}`,'enter',i);ph=h;leftStairs=false;continue;
-    }
-    if(a.t==='edoor'&&outdoor(b)){
-      flush(`${acc>3?`walk ${m(acc)} and leave`:'leave'} the ${BLD[a.b].name} by the ${a.name}`,'exit',i-1);ph=h;acc=len;continue;
-    }
+    if(b.t==='edoor'&&outdoor(a)){flush(`${acc>3?`walk ${m(acc)} and enter`:'enter'} the ${BLD[b.b].name} by the ${b.name}`,'enter',i);ph=h;leftStairs=false;continue}
+    if(a.t==='edoor'&&outdoor(b)){flush(`${acc>3?`walk ${m(acc)} and leave`:'leave'} the ${BLD[a.b].name} by the ${a.name}`,'exit',i-1);ph=h;acc=len;continue}
     if(ph&&ph.x*h.x+ph.z*h.z<.7){
       const dir=(ph.x*h.z-ph.z*h.x)>0?'right':'left';
       const fromRoom=out.length===1&&acc<7&&s.t==='room';
@@ -235,45 +181,62 @@ const ICON={
 };
 
 /* ---------- app state ---------- */
-const defaultTo=(R.find(r=>r.blk==='w3'&&r.f===2&&r.type==='hall')||R[0]).id;
-const S={from:'entrance',to:defaultTo,view:'all',fb:'eco',rf:null,path:null,steps:[]};
-const stage=$('#stage'),fromSel=$('#from'),q=$('#q'),res=$('#res'),walkBtn=$('#walk'),status=$('#status'),floorsEl=$('#floors');
+const S={from:'entrance',to:null,view:'all',tab:'campus',fb:null,rf:null,path:null,steps:[]};
+const stage=$('#stage'),fromSel=$('#from'),q=$('#q'),res=$('#res'),walkBtn=$('#walk'),status=$('#status'),floorsEl=$('#floors'),tabsEl=$('#tabs');
 const nodeOf=v=>v==='entrance'?'gate':'c:'+v;
-let V=null,V3=null,mode='2d',chose2D=false;
-try{chose2D=localStorage.getItem('adti-view')==='2d'}catch(e){}
+let V=null,V3=null,V2=null;
+const mode=()=>V&&V===V3?'3d':'2d';
 
 function markStep(idx){
   let a=S.steps.findIndex(s=>s.end>idx);if(a<0)a=S.steps.length-1;
   document.querySelectorAll('#steps li').forEach((li,i)=>li.classList.toggle('on',i===a));
 }
-/* floor buttons follow the building in focus */
 function buildFloorButtons(){
-  const B=BLD[S.fb],n=B&&!B.closed?B.floors:0;
+  const B=S.fb&&BLD[S.fb],n=B?B.floors:0;
+  floorsEl.hidden=!B;
   let h='<button data-v="all">All</button>';
   for(let f=n;f>=1;f--)h+=`<button data-v="${f}">${f}</button>`;
-  floorsEl.innerHTML=h;floorsEl.setAttribute('aria-label','Floor of the '+(B?B.short:'campus'));
+  floorsEl.innerHTML=h;floorsEl.setAttribute('aria-label','Floor of the '+(B?B.short+' building':'campus'));
   if(S.view!=='all'&&S.view>n)S.view='all';
   syncFloorButtons();
 }
 function syncFloorButtons(){floorsEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(S.view))))}
 function setView(v,frame){S.view=v;syncFloorButtons();V.view(frame)}
-function setFocus(bid,frame){if(!BLD[bid]||S.fb===bid)return;S.fb=bid;S.view='all';buildFloorButtons();V.view(frame);if(V.focusChanged)V.focusChanged()}
 floorsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;V.stop();walkBtn.textContent='Walk me there';setView(b.dataset.v==='all'?'all':+b.dataset.v,true)});
 
+/* tabs: the campus plan, or one building in 3D */
+function buildTabs(){
+  tabsEl.innerHTML='<button role="tab" data-t="campus">Campus</button>'+Object.values(BLD).filter(B=>!B.closed).map(B=>`<button role="tab" data-t="${B.id}">${esc(B.short)}</button>`).join('');
+}
+function setTab(t,frame=true){
+  S.tab=t;S.fb=t==='campus'?null:t;S.view='all';buildFloorButtons();
+  tabsEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===t)));
+  const nv=t!=='campus'&&V3?V3:V2;
+  if(nv!==V){if(V)V.on(false);V=nv;V.on(true)}
+  if(V===V3)V3.setBuilding(t);
+  stage.classList.toggle('day',V===V3);
+  $('#hint').textContent=V===V3?'Drag to rotate · scroll or pinch to zoom · tap a room to go there':'Drag to move · scroll or pinch to zoom · tap a building or room';
+  walkBtn.textContent='Walk me there';
+  V.route();V.view(frame);
+}
+tabsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.t!==S.tab){V.stop();setTab(b.dataset.t)}});
+
 /* =====================================================================
-   2D SITE PLAN (always available; zoom with the wheel or pinch, drag to pan)
+   2D CAMPUS PLAN (zoom with the wheel or pinch, drag to pan)
    ===================================================================== */
 const svg=$('#map');
 const TYPEFILL=t=>`var(--t-${t==='place'?'service':t})`;
 function lines(text,max,n){const L=[];let cur='';for(const w of text.split(' ')){const t=cur?cur+' '+w:w;if(t.length>max&&cur){L.push(cur);cur=w}else cur=t}L.push(cur);if(L.length>n){L.length=n;L[n-1]=L[n-1].slice(0,max-1)+'…'}return L.map(l=>l.length>max?l.slice(0,max-1)+'…':l)}
 const SITE={x:-14,y:-160,w:196,h:278};
-const V2={
+const bldBox=bid=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const b of BLD[bid].blocks){const p=toXZ(b,b.a0,b.c0),q2=toXZ(b,b.a1,b.c1);x0=Math.min(x0,p.x,q2.x);x1=Math.max(x1,p.x,q2.x);z0=Math.min(z0,p.z,q2.z);z1=Math.max(z1,p.z,q2.z)}return [x0,z0,x1,z1]};
+V2={
   anim:false,pts:null,w:null,vb:{...SITE},
   on(b){svg.style.display=b?'':'none';if(!b)this.stop()},
   route(){this.anim=true;this.stop()},
   view(frame){
     if(frame){
-      if(S.path){const xs=S.path.map(k=>N[k].x),zs=S.path.map(k=>N[k].z);this.fit(Math.min(...xs)-14,Math.min(...zs)-14,Math.max(...xs)+14,Math.max(...zs)+14)}
+      if(S.tab!=='campus'){const [x0,z0,x1,z1]=bldBox(S.tab);this.fit(x0-8,z0-8,x1+8,z1+8)}
+      else if(S.path){const xs=S.path.map(k=>N[k].x),zs=S.path.map(k=>N[k].z);this.fit(Math.min(...xs)-14,Math.min(...zs)-14,Math.max(...xs)+14,Math.max(...zs)+14)}
       else this.vb={...SITE};
     }
     this.draw();this.anim=false;
@@ -296,7 +259,7 @@ const V2={
       const p0=toXZ(blk,blk.a0,blk.c0),p1=toXZ(blk,blk.a1,blk.c1);
       const x=Math.min(p0.x,p1.x),z=Math.min(p0.z,p1.z),w=Math.abs(p1.x-p0.x),d=Math.abs(p1.z-p0.z);
       const has=!blk.closed&&fl<=blk.floors;
-      h+=`<rect class="${has?'slab':'roof'}" x="${x-.4}" y="${z-.4}" width="${w+.8}" height="${d+.8}" data-b="${blk.b}"/>`;
+      h+=`<rect class="${has?'slab':'roof'} bk" x="${x-.4}" y="${z-.4}" width="${w+.8}" height="${d+.8}" data-b="${blk.b}"/>`;
       if(!has)continue;
       if(!blk.open){const mid=(blk.c0+blk.c1)/2,q0=toXZ(blk,blk.a0,mid-CW/2),q1=toXZ(blk,blk.a1,mid+CW/2);h+=`<rect class="cor" x="${Math.min(q0.x,q1.x)}" y="${Math.min(q0.z,q1.z)}" width="${Math.abs(q1.x-q0.x)}" height="${Math.abs(q1.z-q0.z)}"/>`}
       for(const s of SLOTS.filter(s=>s.blk===blk&&s.f===fl)){
@@ -309,13 +272,12 @@ const V2={
           h+='</g>';
         }else if(s.k==='stairs'){
           h+=`<g class="rm"><rect x="${sx}" y="${sz}" width="${sw}" height="${sd}" style="fill:var(--t-stairs)"/>`;
-          for(let k=1;k<6;k++){const p=toXZ(blk,s.a0+2+k*.9,s.c0),q=toXZ(blk,s.a0+2+k*.9,s.c1);h+=`<line x1="${p.x}" y1="${p.z}" x2="${q.x}" y2="${q.z}"/>`}
+          for(let k=1;k<6;k++){const p=toXZ(blk,s.a0+2+k*.9,s.c0),q2=toXZ(blk,s.a0+2+k*.9,s.c1);h+=`<line x1="${p.x}" y1="${p.z}" x2="${q2.x}" y2="${q2.z}"/>`}
           h+='</g>';
         }else h+=`<rect class="cor" x="${sx}" y="${sz}" width="${sw}" height="${sd}"/>`;
       }
     }
-    for(const k in BLD){const B=BLD[k],blk=B.blocks[0],c=toXZ(blk,(blk.a0+blk.a1)/2,blk.lo?blk.c0-2.2:blk.c0-1.6);
-      if(k==='eco')h+=`<text class="bn" x="75" y="-2.3">${esc(B.name)}</text>`;else h+=`<text class="bn" x="${c.x}" y="${c.z}">${esc(B.short)}</text>`}
+    for(const k in BLD){const B=BLD[k],[x0,z0,x1]=bldBox(k);h+=`<text class="bn" x="${(x0+x1)/2}" y="${z0-2}" data-b="${k}">${esc(k==='eco'?B.name:B.short)}</text>`}
     h+=`<text class="pl" x="171" y="-17">Main gate</text>`;
     this.pts=null;
     if(S.path){
@@ -357,7 +319,6 @@ const V2={
     const c=svg.querySelector('#foc');if(c){c.setAttribute('cx',n.x);c.setAttribute('cy',n.z)}
   }
 };
-/* 2D zoom and pan */
 {
   const ptrs=new Map();let moved=0,pinch=null;
   const toWorld=(cx,cy)=>{const r=svg.getBoundingClientRect(),v=V2.vb,s=Math.max(v.w/r.width,v.h/r.height),ox=v.x+(v.w-r.width*s)/2,oy=v.y+(v.h-r.height*s)/2;return {x:ox+(cx-r.left)*s,y:oy+(cy-r.top)*s,s}};
@@ -369,79 +330,77 @@ const V2={
     else if(ptrs.size===2&&pinch){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);zoom(pinch/d,(a.x+b.x)/2,(a.y+b.y)/2);pinch=d}});
   const end=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null};
   svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
-  svg.addEventListener('click',e=>{if(moved>6)return;const g=e.target.closest('.rm[data-id]');if(!g)return;const r=byId[g.dataset.id];if(!r||r.id===S.to)return;S.to=r.id;go()});
+  svg.addEventListener('click',e=>{
+    if(moved>6)return;
+    const g=e.target.closest('.rm[data-id]');
+    if(g){const r=byId[g.dataset.id];if(r&&r.id!==S.to){S.to=r.id;go()}return}
+    const bk=e.target.closest('[data-b]');
+    if(bk&&S.tab==='campus'&&V3&&!BLD[bk.dataset.b].closed)setTab(bk.dataset.b);
+  });
 }
 
 /* ---------- panel ---------- */
-const startable=R.filter(r=>r.type!=='wc');
-fromSel.innerHTML='<option value="entrance">Main gate</option>'+
-  Object.values(BLD).filter(B=>!B.closed).map(B=>`<optgroup label="${esc(B.short)}">`+R.filter(r=>r.b===B.id&&r.type!=='wc').sort((a,b)=>a.f-b.f||(a.num>b.num?1:-1)).map(r=>`<option value="${esc(r.id)}">${esc(r.label)}${r.num?'':' · floor '+r.f}</option>`).join('')+'</optgroup>').join('')+
-  '<optgroup label="Campus">'+R.filter(r=>r.kind==='place').map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('')+'</optgroup>';
-
 function go(frame=true){
   const a=nodeOf(S.from),b='c:'+S.to,dest=byId[S.to];
   fromSel.value=S.from;q.value=dest.label;res.innerHTML='';
   walkBtn.textContent='Walk me there';
-  const fb=dest.b||'eco';if(fb!==S.fb){S.fb=fb;S.view='all';buildFloorButtons()}
+  const tab=dest.kind==='room'?dest.b:'campus';
+  if(tab!==S.tab)setTab(tab,false);
   if(a===b){
     S.path=null;S.rf=null;S.steps=[];
     $('#sum').innerHTML='<div style="grid-column:1/-1"><b>You are already here</b><span>Pick a different destination.</span></div>';$('#steps').innerHTML='';
     V.route();setView('all',frame);return;
   }
   const rt=route(a,b);
+  if(!rt){$('#sum').innerHTML='<div style="grid-column:1/-1"><b>No route found</b><span>This room is not connected to a corridor or entrance.</span></div>';$('#steps').innerHTML='';S.path=null;V.route();setView('all',frame);return}
   S.path=rt.p;S.steps=directions(rt.p);S.rf=new Set(rt.p.map(id=>N[id].f));
   let horiz=0;for(let i=1;i<rt.p.length;i++){const x=N[rt.p[i-1]],y=N[rt.p[i]];if(x.f===y.f)horiz+=Math.hypot(x.x-y.x,x.z-y.z)}
-  const f0=N[a].f,f1=N[b].f,secs=horiz/1.25+Math.abs(f1-f0)*18;
-  const where=dest.kind==='room'?BLD[dest.b].short:'Campus';
-  $('#sum').innerHTML=`<div><b>${m(horiz)}</b><span>walking</span></div><div><b>${secs<60?'&lt;1':Math.round(secs/60)} min</b><span>estimated</span></div><div><b>${dest.kind==='room'?'Floor '+f1:'Outdoors'}</b><span>${esc(where)}</span></div>`;
+  const f1=N[b].f,secs=horiz/1.25+(new Set(rt.p.map(k=>N[k].f)).size-1)*18;
+  $('#sum').innerHTML=`<div><b>${m(horiz)}</b><span>walking</span></div><div><b>${secs<60?'&lt;1':Math.round(secs/60)} min</b><span>estimated</span></div><div><b>${dest.kind==='room'?'Floor '+f1:'Outdoors'}</b><span>${esc(dest.kind==='room'?BLD[dest.b].short:'Campus')}</span></div>`;
   $('#steps').innerHTML=S.steps.map((s,i)=>`<li data-i="${i}" tabindex="0"><i><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[s.k]}</svg></i><span>${esc(s.t)}</span></li>`).join('');
   V.route();setView('all',frame);writeHash();
 }
-
 function search(t){
   const toks=t.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if(!toks.length){res.innerHTML='';return}
-  const hits=R.filter(r=>toks.every(k=>`${r.num} ${r.b&&r.num?r.code+r.num+' '+r.code+'-'+r.num:''} ${r.name} ${r.alias} ${r.b?BLD[r.b].name+' '+BLD[r.b].uz+' '+BLD[r.b].alias:''} floor ${r.f}`.toLowerCase().includes(k))).slice(0,8);
-  res.innerHTML=hits.length?hits.map(r=>`<button type="button" role="option" data-id="${esc(r.id)}"><b>${esc(r.num?r.code+'-'+r.num:'·')}</b><span>${esc(r.name)}</span><small>${esc(r.b?BLD[r.b].short+' · '+r.f:'Campus')}</small></button>`).join(''):`<p>No room matches “${esc(t.trim())}”.</p>`;
+  const hits=R.filter(r=>toks.every(k=>`${r.num} ${r.name} ${r.alias} ${r.b?BLD[r.b].name+' '+BLD[r.b].short+' '+BLD[r.b].uz+' '+BLD[r.b].alias:''} floor ${r.f}`.toLowerCase().includes(k))).slice(0,8);
+  res.innerHTML=hits.length?hits.map(r=>`<button type="button" role="option" data-id="${esc(r.id)}"><b>${esc(r.num||'·')}</b><span>${esc(r.name)}</span><small>${esc(r.b?BLD[r.b].short+' · '+r.f:'Campus')}</small></button>`).join(''):`<p>No room matches “${esc(t.trim())}”.</p>`;
 }
-q.addEventListener('input',()=>search(q.value));
-q.addEventListener('focus',()=>q.select());
-q.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=res.querySelector('button');if(b)b.click()}if(e.key==='Escape'){res.innerHTML='';q.value=byId[S.to].label}});
-res.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.to=b.dataset.id;go()});
-fromSel.addEventListener('change',()=>{S.from=fromSel.value;go()});
-$('#swap').addEventListener('click',()=>{const f=S.from;S.from=byId[S.to].type==='wc'?S.from:S.to;S.to=f==='entrance'?'stadium':f;if(S.from===S.to)S.to=defaultTo;go()});
-
-const CH=[['Nearest toilets',r=>r.type==='wc'],['ARM (library)',r=>r.b==='irc'&&r.name==='Reading hall'],['Cafeteria',r=>r.name==='Dining hall'],['IBKT dean’s office',r=>r.name==="Dean's office (IBKT)"],['Economics dean’s office',r=>r.name==="Dean's office"],['Dormitory',r=>r.id==='dormitory'],['Stadium',r=>r.id==='stadium']];
-$('#chips').innerHTML=CH.map((c,i)=>`<button type="button" data-i="${i}">${c[0]}</button>`).join('');
-$('#chips').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
-  const ids=R.filter(CH[b.dataset.i][1]).map(r=>r.id);
-  const a=nodeOf(S.from);let best=ids[0],bd=Infinity;
-  for(const id of ids){if(nodeOf(id)===a)continue;const r=route(a,'c:'+id);if(r&&r.d<bd){bd=r.d;best=id}}
-  S.to=best;go();
-});
+const CH=[['Nearest toilets',r=>r.type==='wc'],['ARM (library)',r=>r.b==='irc'&&r.type==='library'],['Cafeteria',r=>r.type==='food'],['IBKT dean’s office',r=>r.b==='ibkt'&&/dean/i.test(r.name)&&!/deputy/i.test(r.name)],['Economics dean’s office',r=>r.b==='eco'&&/dean/i.test(r.name)&&!/deputy/i.test(r.name)],['Dormitory',r=>r.id==='dormitory'],['Stadium',r=>r.id==='stadium']];
 function focusStep(i){
   const st=S.steps[i];if(!st||!S.path)return;
-  V.stop();walkBtn.textContent='Walk me there';V.focus(st.end);
+  V.stop();walkBtn.textContent='Walk me there';
+  const n=N[S.path[st.end]],t=n.b||'campus';
+  if(V3&&t!==S.tab)setTab(t,false);
+  V.focus(st.end);
   document.querySelectorAll('#steps li').forEach((li,j)=>li.classList.toggle('on',j===i));
 }
-$('#steps').addEventListener('click',e=>{const li=e.target.closest('li');if(li)focusStep(+li.dataset.i)});
-$('#steps').addEventListener('keydown',e=>{if(e.key==='Enter'){const li=e.target.closest('li');if(li)focusStep(+li.dataset.i)}});
-$('#reset').addEventListener('click',()=>{V.stop();setView(S.view,true)});
-walkBtn.addEventListener('click',()=>V.walk());
-
-function switchMode(md){
-  if(V)V.on(false);
-  mode=md;V=md==='3d'?V3:V2;V.on(true);
-  stage.classList.toggle('day',md==='3d');
-  $('#mode').textContent=md==='3d'?'2D map':'3D view';
-  $('#hint').textContent=md==='3d'?'Drag to rotate · scroll or pinch to zoom · tap a building or room':'Drag to move · scroll or pinch to zoom · tap any room to go there';
-  walkBtn.textContent='Walk me there';
-  V.route();V.view(true);
+function initPanel(){
+  fromSel.innerHTML='<option value="entrance">Main gate</option>'+
+    Object.values(BLD).filter(B=>!B.closed).map(B=>`<optgroup label="${esc(B.short)}">`+R.filter(r=>r.b===B.id&&r.type!=='wc').sort((a,b)=>a.f-b.f||String(a.num).localeCompare(String(b.num),undefined,{numeric:true})).map(r=>`<option value="${esc(r.id)}">${esc(r.label)} · floor ${r.f}</option>`).join('')+'</optgroup>').join('')+
+    '<optgroup label="Campus">'+R.filter(r=>r.kind==='place').map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('')+'</optgroup>';
+  q.addEventListener('input',()=>search(q.value));
+  q.addEventListener('focus',()=>q.select());
+  q.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=res.querySelector('button');if(b)b.click()}if(e.key==='Escape'){res.innerHTML='';q.value=byId[S.to].label}});
+  res.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.to=b.dataset.id;go()});
+  fromSel.addEventListener('change',()=>{S.from=fromSel.value;go()});
+  $('#swap').addEventListener('click',()=>{const f=S.from;if(byId[S.to].type!=='wc')S.from=S.to;S.to=f==='entrance'?'stadium':f;if(S.from===S.to)S.to=R[0].id;go()});
+  $('#chips').innerHTML=CH.map((c,i)=>R.some(c[1])?`<button type="button" data-i="${i}">${c[0]}</button>`:'').join('');
+  $('#chips').addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    const ids=R.filter(CH[b.dataset.i][1]).map(r=>r.id);
+    const a=nodeOf(S.from);let best=ids[0],bd=Infinity;
+    for(const id of ids){if(nodeOf(id)===a)continue;const r=route(a,'c:'+id);if(r&&r.d<bd){bd=r.d;best=id}}
+    S.to=best;go();
+  });
+  $('#steps').addEventListener('click',e=>{const li=e.target.closest('li');if(li)focusStep(+li.dataset.i)});
+  $('#steps').addEventListener('keydown',e=>{if(e.key==='Enter'){const li=e.target.closest('li');if(li)focusStep(+li.dataset.i)}});
+  $('#reset').addEventListener('click',()=>{V.stop();setView(S.view,true)});
+  walkBtn.addEventListener('click',()=>V.walk());
+  document.addEventListener('pointerdown',e=>{if(!e.target.closest('#res')&&e.target!==q&&res.innerHTML){res.innerHTML='';q.value=byId[S.to].label}});
 }
-$('#mode').addEventListener('click',()=>{chose2D=mode==='3d';try{chose2D?localStorage.setItem('adti-view','2d'):localStorage.removeItem('adti-view')}catch(e){}switchMode(mode==='3d'?'2d':'3d')});
 
-/* hash, e.g. #from-entrance-to-E214 (what a QR code would open) */
+/* hash, e.g. #from-entrance-to-r-e-214 (what a QR code would open) */
 function readHash(){
   const h=decodeURIComponent(location.hash.slice(1));let f=null,t=null,mm;
   if((mm=h.match(/^from-(.+?)-to-(.+)$/))){f=mm[1];t=mm[2]}
@@ -454,9 +413,7 @@ function readHash(){
 }
 const routeHash=()=>`from-${S.from}-to-${S.to}`;
 function writeHash(){try{if(location.hash.slice(1)!==routeHash())history.replaceState(null,'','#'+routeHash())}catch(e){}}
-addEventListener('hashchange',()=>{if(readHash())go()});
-
-/* copy a link to the current route */
+addEventListener('hashchange',()=>{if(R.length&&readHash())go()});
 const shareBtn=$('#share');
 shareBtn.addEventListener('click',async()=>{
   writeHash();
@@ -490,22 +447,10 @@ themeBtn.addEventListener('click',()=>{
 applyTheme();
 const isDark=()=>{const t=root.dataset.theme;return t?t==='dark':mq.matches};
 
-/* close the search list when tapping elsewhere */
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('#res')&&e.target!==q&&res.innerHTML){res.innerHTML='';q.value=byId[S.to].label}});
-
-readHash();
-/* loading screen: the 2D plan is only shown if the 3D view can't load (or the visitor chose 2D) */
+/* ---------- loading ---------- */
 const loader=$('#loader'),lbar=$('#lbar');
 const progress=p=>{lbar.style.width=p+'%'};
 function hideLoader(){if(!loader||loader.classList.contains('out'))return;loader.classList.add('out');setTimeout(()=>loader.hidden=true,500)}
-V=V2;
-buildFloorButtons();
-const want3D=hasGL()&&!chose2D;
-if(!want3D){V2.on(true);hideLoader();$('#hint').textContent='Drag to move · scroll or pinch to zoom · tap any room to go there'}else V2.on(false);
-go(true);
-
-/* ---------- 3D view, loaded in the background ---------- */
-window.ADTI={S,R,N,E,byId,BLD,BLOCKS,SLOTS,STAIRS,DOORS,EX,CW,toXZ,stage,walkBtn,go,markStep,syncFloorButtons,setFocus,esc,isDark,mode:()=>mode};
 function hasGL(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}}
 function loadScript(src){
   return new Promise((ok,no)=>{
@@ -517,28 +462,40 @@ function loadScript(src){
   });
 }
 const THREE_SRC=['vendor/three.min.js','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'];
-function fallback2D(msg){
-  status.textContent=msg;status.hidden=false;
-  $('#hint').textContent='Drag to move · scroll or pinch to zoom · tap any room to go there';
-  if(mode!=='3d'){V2.on(true);V2.view(true)}
-  hideLoader();
-}
 async function boot3D(){
-  if(!hasGL()){status.textContent='This device cannot show 3D, so the 2D plan is shown.';status.hidden=false;return}
-  progress(18);
+  const no3D=msg=>{status.textContent=msg;status.hidden=false;hideLoader()};
+  if(!hasGL())return no3D('This device cannot show 3D, so buildings are shown as 2D plans.');
   for(const u of THREE_SRC){if(window.THREE)break;try{await loadScript(u)}catch(e){}}
-  if(!window.THREE){fallback2D('The 3D view could not load on this connection, so the 2D plan is shown.');return}
-  progress(55);
+  if(!window.THREE)return no3D('The 3D view could not load on this connection, so buildings are shown as 2D plans.');
+  progress(65);
   for(const u of ['vendor/RoomEnvironment.js','https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js']){if(window.THREE.RoomEnvironment)break;try{await loadScript(u)}catch(e){}}
-  progress(70);
-  try{await loadScript('js/scene3d.js?v=8')}catch(e){fallback2D('The 3D view could not load, so the 2D plan is shown.');return}
+  try{await loadScript('js/scene3d.js?v='+VERSION)}catch(e){return no3D('The 3D view could not load, so buildings are shown as 2D plans.')}
   progress(85);
-  await new Promise(r=>setTimeout(r,30));
-  try{V3=window.ADTI_init3D(window.ADTI)}catch(e){console.error(e);fallback2D('3D view is not available on this device, so the 2D plan is shown.');return}
+  try{V3=window.ADTI_init3D(window.ADTI)}catch(e){console.error(e);return no3D('3D view is not available on this device, so buildings are shown as 2D plans.')}
   progress(100);
-  status.hidden=true;$('#mode').hidden=false;
-  if(!chose2D){switchMode('3d');requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(hideLoader,120)))}
+  if(S.tab!=='campus')setTab(S.tab);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(hideLoader,120)));
 }
-boot3D();
-setTimeout(()=>{if(mode!=='3d'&&!chose2D&&hasGL())fallback2D('The 3D view is taking a while to load, so the 2D plan is shown for now.')},20000);
+async function start(){
+  progress(12);
+  let data=null,draft=false;
+  try{if(localStorage.getItem('adti-preview')==='1'){const d=localStorage.getItem('adti-campus-draft');if(d){data=JSON.parse(d);draft=true}}}catch(e){}
+  if(!data){
+    try{const r=await fetch('data/campus.json?v='+VERSION,{cache:'no-cache'});if(!r.ok)throw new Error(r.status);data=await r.json()}
+    catch(e){$('#sum').innerHTML='<div style="grid-column:1/-1"><b>Room data could not load</b><span>data/campus.json is missing or broken.</span></div>';hideLoader();return}
+  }
+  if(draft){const bar=$('#draftbar');bar.hidden=false;$('#stopdraft').addEventListener('click',()=>{try{localStorage.removeItem('adti-preview')}catch(e){}location.reload()})}
+  buildCampus(data);
+  progress(30);
+  S.to=(R.find(r=>r.blk==='w3'&&r.f===2&&r.type==='hall')||R.find(r=>r.kind==='room')).id;
+  window.ADTI={S,R,N,E,byId,BLD,BLOCKS,SLOTS,STAIRS,DOORS,EX,CW,toXZ,stage,walkBtn,go,markStep,syncFloorButtons,esc,isDark,mode};
+  initPanel();buildTabs();
+  readHash();
+  V=V2;V2.on(true);
+  setTab('campus',false);
+  go(true);
+  boot3D();
+  setTimeout(hideLoader,20000);
+}
+start();
 }

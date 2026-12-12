@@ -31,8 +31,11 @@ netlify deploy --prod --dir .
 |---|---|
 | `index.html` | Page structure |
 | `css/style.css` | All styles (light and dark) |
-| `js/app.js` | Floor plan data, routing, directions, search, the 2D map |
-| `js/scene3d.js` | The realistic 3D building, route drawing and camera |
+| `js/app.js` | Routing, directions, search, building tabs, the 2D map |
+| `js/geo.js` | Building shapes, staircases and how rooms are laid out |
+| `data/campus.json` | Every room on every floor (made with the editor) |
+| `editor.html`, `js/editor.js`, `css/editor.css` | The room details editor |
+| `js/scene3d.js` | The 3D view of one building at a time, route drawing and camera |
 | `vendor/three.min.js` | three.js r128, bundled so the site doesn't depend on outside CDNs |
 | `vendor/RoomEnvironment.js` | Soft studio lighting and reflections for the 3D view |
 | `netlify.toml` | Netlify settings: no build, caching and security headers |
@@ -44,22 +47,18 @@ A link can set the start and destination, so a QR code at each entrance or corri
 
 ```
 https://YOUR-SITE.netlify.app/#from-entrance
-https://YOUR-SITE.netlify.app/#from-208
-https://YOUR-SITE.netlify.app/#from-208-to-101
+https://YOUR-SITE.netlify.app/#from-r-e-208
+https://YOUR-SITE.netlify.app/#from-r-e-208-to-r-e-101
 ```
 
-## Campus layout and adding the real rooms
+## Filling in the real rooms
 
-The campus is defined at the top of `js/app.js`. Coordinates are in metres: **x** runs along the long main building, from its north-west end (x=0) to the south-east end near the main gate (x=150), and **z** runs across it (north-east is negative, the wings are positive).
+Open **/editor.html** on the site (there is a "Room details editor" link at the bottom of the side panel). It asks one question at a time:
 
-- `BLD`: the buildings (name, Uzbek name, room-number prefix, floors, search words).
-- `BLOCKS`: the building parts. The Economics building is the long main block `eS` (3 floors) plus four wings `w1`–`w4` (2 floors). Then IBKT (`ib`), ARM (`ir`), the cafeteria (`cf`) and the dormitory (`dm`, outside only).
-- Each block has a corridor down the middle and two bands of rooms: `lo` and `hi`, listed from the block's start to its end. Each band is a function of the floor, returning a list of:
-  - `rm(length, type, 'Name', 'search words')`: a room. Type is one of `class`, `lab`, `office`, `library`, `food`, `hall`, `wc`, `service`.
-  - `st()`: a staircase, 9 m long.
-  - `op(length)`: an open area, where a wing joins the corridor.
-  - `lob(length, 'entrance name')`: an entrance hall with an outside door.
-- The lengths in a band must add up to the block's length. Rooms are numbered automatically (E-101…, wings E1-101…, IBKT K-101…).
-- The outdoor paths from the main gate are the `OUT` list and the links below it.
+1. How many floors each building has.
+2. For every building, floor and side of the corridor: the rooms in order, with number, name, kind of room, rough size and other search words (Uzbek or Russian names). Staircases and the places where the wings join are fixed and shown between the lists. A live floor plan shows where you are.
+3. A review page that flags repeated numbers, buildings with no entrance, and rooms without numbers.
 
-The 3D campus, the 2D plan, search, routing and directions all update from this data. Floors of IBKT (3), the dormitory (5), ARM (2) and the cafeteria (1), and every room, are sample values until the real plans are added.
+Everything saves on the device you type on. **Preview in navigator** opens the site with your draft (a bar at the top says it is a preview). When you're done, **Download campus.json** and upload it into the `data` folder of the GitHub repository, replacing the old file. Netlify redeploys on its own.
+
+All room data lives in `data/campus.json`; the building shapes and staircases are in `js/geo.js`. The 3D views, 2D plan, search, routing and directions all read from these two files. Rooms in the sample data are placeholders until the real ones are entered.

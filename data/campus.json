@@ -1,0 +1,2299 @@
+{
+ "version": 1,
+ "note": "ADTI Navigator room data. Edit with editor.html, then replace this file.",
+ "blocks": {
+  "eS": {
+   "floors": 3,
+   "levels": {
+    "1": {
+     "lo": [
+      [
+       {
+        "num": "E-101",
+        "n": "Dean's office",
+        "t": "office",
+        "s": "S",
+        "al": "dekan dekanat rektor"
+       },
+       {
+        "num": "E-102",
+        "n": "Deputy dean",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "",
+        "n": "Toilets",
+        "t": "wc",
+        "s": "S",
+        "al": "hojatxona tualet wc restroom"
+       }
+      ],
+      [
+       {
+        "num": "E-103",
+        "n": "Accounting",
+        "t": "office",
+        "s": "S",
+        "al": "buxgalteriya kassa"
+       },
+       {
+        "num": "E-104",
+        "n": "Admissions office",
+        "t": "office",
+        "s": "S",
+        "al": "qabul admission"
+       },
+       {
+        "num": "E-105",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-106",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-107",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-108",
+        "n": "Computer class",
+        "t": "lab",
+        "s": "S",
+        "al": "kompyuter"
+       },
+       {
+        "num": "E-109",
+        "n": "Lecture hall",
+        "t": "hall",
+        "s": "M",
+        "al": ""
+       },
+       {
+        "num": "",
+        "n": "Main entrance hall",
+        "t": "entrance",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-110",
+        "n": "Cloakroom",
+        "t": "service",
+        "s": "S",
+        "al": "garderob"
+       },
+       {
+        "num": "E-111",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-112",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-113",
+        "n": "Student affairs office",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-114",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-115",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-116",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "M",
+        "al": ""
+       }
+      ],
+      [
+       {
+        "num": "",
+        "n": "Toilets",
+        "t": "wc",
+        "s": "S",
+        "al": "hojatxona tualet wc restroom"
+       },
+       {
+        "num": "E-117",
+        "n": "Medical room",
+        "t": "office",
+        "s": "S",
+        "al": "tibbiyot doctor"
+       },
+       {
+        "num": "E-118",
+        "n": "Security",
+        "t": "service",
+        "s": "S",
+        "al": ""
+       }
+      ]
+     ],
+     "hi": [
+      [],
+      [
+       {
+        "num": "E-119",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-120",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-121",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-122",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-123",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       }
+      ],
+      [
+       {
+        "num": "E-124",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-125",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-126",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-127",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       }
+      ],
+      [
+       {
+        "num": "E-128",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-129",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-130",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-131",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       }
+      ],
+      [
+       {
+        "num": "E-132",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-133",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-134",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-135",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       }
+      ]
+     ]
+    },
+    "2": {
+     "lo": [
+      [
+       {
+        "num": "E-201",
+        "n": "Rector’s office",
+        "t": "office",
+        "s": "S",
+        "al": "dekan dekanat rektor"
+       },
+       {
+        "num": "E-202",
+        "n": "Vice-rector",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "",
+        "n": "Toilets",
+        "t": "wc",
+        "s": "S",
+        "al": "hojatxona tualet wc restroom"
+       }
+      ],
+      [
+       {
+        "num": "E-203",
+        "n": "Department of Economics",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-204",
+        "n": "Lecture room",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-205",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-206",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-207",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-208",
+        "n": "Computer class",
+        "t": "lab",
+        "s": "S",
+        "al": "kompyuter"
+       },
+       {
+        "num": "E-209",
+        "n": "Lecture hall",
+        "t": "hall",
+        "s": "M",
+        "al": ""
+       },
+       {
+        "num": "E-210",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-211",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-212",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-213",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-214",
+        "n": "Department of Management",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-215",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-216",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-217",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "M",
+        "al": ""
+       }
+      ],
+      [
+       {
+        "num": "",
+        "n": "Toilets",
+        "t": "wc",
+        "s": "S",
+        "al": "hojatxona tualet wc restroom"
+       },
+       {
+        "num": "E-218",
+        "n": "Methodology office",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-219",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       }
+      ]
+     ],
+     "hi": [
+      [],
+      [
+       {
+        "num": "E-220",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-221",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-222",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-223",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-224",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       }
+      ],
+      [
+       {
+        "num": "E-225",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-226",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-227",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-228",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       }
+      ],
+      [
+       {
+        "num": "E-229",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-230",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-231",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-232",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       }
+      ],
+      [
+       {
+        "num": "E-233",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-234",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-235",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-236",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       }
+      ]
+     ]
+    },
+    "3": {
+     "lo": [
+      [
+       {
+        "num": "E-301",
+        "n": "Department of Finance",
+        "t": "office",
+        "s": "S",
+        "al": "dekan dekanat rektor"
+       },
+       {
+        "num": "E-302",
+        "n": "Department of Banking",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "",
+        "n": "Toilets",
+        "t": "wc",
+        "s": "S",
+        "al": "hojatxona tualet wc restroom"
+       }
+      ],
+      [
+       {
+        "num": "E-303",
+        "n": "Department of Statistics",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-304",
+        "n": "Lecture room",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-305",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-306",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-307",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-308",
+        "n": "Computer class",
+        "t": "lab",
+        "s": "S",
+        "al": "kompyuter"
+       },
+       {
+        "num": "E-309",
+        "n": "Lecture hall",
+        "t": "hall",
+        "s": "M",
+        "al": ""
+       },
+       {
+        "num": "E-310",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-311",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-312",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-313",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-314",
+        "n": "Department of Marketing",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-315",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-316",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-317",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "M",
+        "al": ""
+       }
+      ],
+      [
+       {
+        "num": "",
+        "n": "Toilets",
+        "t": "wc",
+        "s": "S",
+        "al": "hojatxona tualet wc restroom"
+       },
+       {
+        "num": "E-318",
+        "n": "Research office",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-319",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       }
+      ]
+     ],
+     "hi": [
+      [
+       {
+        "num": "E-320",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-321",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-322",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-323",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-324",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-325",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-326",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-327",
+        "n": "Assembly hall",
+        "t": "hall",
+        "s": "L",
+        "al": "faollar zali akt zal majlis"
+       },
+       {
+        "num": "E-328",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-329",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-330",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-331",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-332",
+        "n": "Conference hall",
+        "t": "hall",
+        "s": "L",
+        "al": "konferensiya"
+       },
+       {
+        "num": "E-333",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-334",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-335",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-336",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-337",
+        "n": "Lecture hall",
+        "t": "hall",
+        "s": "L",
+        "al": ""
+       },
+       {
+        "num": "E-338",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-339",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-340",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E-341",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       }
+      ]
+     ]
+    }
+   }
+  },
+  "w1": {
+   "floors": 2,
+   "levels": {
+    "1": {
+     "lo": [
+      [
+       {
+        "num": "E1-101",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E1-102",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E1-103",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E1-104",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E1-105",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E1-106",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E1-107",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E1-108",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "",
+        "n": "Toilets",
+        "t": "wc",
+        "s": "S",
+        "al": "hojatxona tualet wc restroom"
+       }
+      ]
+     ],
+     "hi": [
+      [
+       {
+        "num": "E1-109",
+        "n": "Department of Accounting and Audit",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E1-110",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E1-111",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E1-112",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E1-113",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E1-114",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E1-115",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E1-116",
+        "n": "Lecture hall",
+        "t": "hall",
+        "s": "L",
+        "al": ""
+       }
+      ]
+     ]
+    },
+    "2": {
+     "lo": [
+      [
+       {
+        "num": "E1-201",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E1-202",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E1-203",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E1-204",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E1-205",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E1-206",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E1-207",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E1-208",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "",
+        "n": "Toilets",
+        "t": "wc",
+        "s": "S",
+        "al": "hojatxona tualet wc restroom"
+       }
+      ]
+     ],
+     "hi": [
+      [
+       {
+        "num": "E1-209",
+        "n": "Teachers’ room",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E1-210",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E1-211",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E1-212",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E1-213",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E1-214",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E1-215",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E1-216",
+        "n": "Lecture hall",
+        "t": "hall",
+        "s": "L",
+        "al": ""
+       }
+      ]
+     ]
+    }
+   }
+  },
+  "w2": {
+   "floors": 2,
+   "levels": {
+    "1": {
+     "lo": [
+      [
+       {
+        "num": "E2-101",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E2-102",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E2-103",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E2-104",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E2-105",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E2-106",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E2-107",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E2-108",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "",
+        "n": "Toilets",
+        "t": "wc",
+        "s": "S",
+        "al": "hojatxona tualet wc restroom"
+       }
+      ]
+     ],
+     "hi": [
+      [
+       {
+        "num": "E2-109",
+        "n": "Department of Economic Theory",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E2-110",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E2-111",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E2-112",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E2-113",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E2-114",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E2-115",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E2-116",
+        "n": "Lecture hall",
+        "t": "hall",
+        "s": "L",
+        "al": ""
+       }
+      ]
+     ]
+    },
+    "2": {
+     "lo": [
+      [
+       {
+        "num": "E2-201",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E2-202",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E2-203",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E2-204",
+        "n": "Computer class",
+        "t": "lab",
+        "s": "S",
+        "al": "kompyuter"
+       },
+       {
+        "num": "E2-205",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E2-206",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E2-207",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E2-208",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "",
+        "n": "Toilets",
+        "t": "wc",
+        "s": "S",
+        "al": "hojatxona tualet wc restroom"
+       }
+      ]
+     ],
+     "hi": [
+      [
+       {
+        "num": "E2-209",
+        "n": "Teachers’ room",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E2-210",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E2-211",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E2-212",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E2-213",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E2-214",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E2-215",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E2-216",
+        "n": "Lecture hall",
+        "t": "hall",
+        "s": "L",
+        "al": ""
+       }
+      ]
+     ]
+    }
+   }
+  },
+  "w3": {
+   "floors": 2,
+   "levels": {
+    "1": {
+     "lo": [
+      [
+       {
+        "num": "E3-101",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E3-102",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E3-103",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E3-104",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E3-105",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E3-106",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E3-107",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E3-108",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "",
+        "n": "Toilets",
+        "t": "wc",
+        "s": "S",
+        "al": "hojatxona tualet wc restroom"
+       }
+      ]
+     ],
+     "hi": [
+      [
+       {
+        "num": "E3-109",
+        "n": "Department of World Economy",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E3-110",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E3-111",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E3-112",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E3-113",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E3-114",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E3-115",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E3-116",
+        "n": "Lecture hall",
+        "t": "hall",
+        "s": "L",
+        "al": ""
+       }
+      ]
+     ]
+    },
+    "2": {
+     "lo": [
+      [
+       {
+        "num": "E3-201",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E3-202",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E3-203",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E3-204",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E3-205",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E3-206",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E3-207",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E3-208",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "",
+        "n": "Toilets",
+        "t": "wc",
+        "s": "S",
+        "al": "hojatxona tualet wc restroom"
+       }
+      ]
+     ],
+     "hi": [
+      [
+       {
+        "num": "E3-209",
+        "n": "Teachers’ room",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E3-210",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E3-211",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E3-212",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E3-213",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E3-214",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E3-215",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E3-216",
+        "n": "Lecture hall",
+        "t": "hall",
+        "s": "L",
+        "al": ""
+       }
+      ]
+     ]
+    }
+   }
+  },
+  "w4": {
+   "floors": 2,
+   "levels": {
+    "1": {
+     "lo": [
+      [
+       {
+        "num": "E4-101",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E4-102",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E4-103",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E4-104",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E4-105",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E4-106",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E4-107",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E4-108",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "",
+        "n": "Toilets",
+        "t": "wc",
+        "s": "S",
+        "al": "hojatxona tualet wc restroom"
+       }
+      ]
+     ],
+     "hi": [
+      [
+       {
+        "num": "E4-109",
+        "n": "Department of Management",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E4-110",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E4-111",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E4-112",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E4-113",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E4-114",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E4-115",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E4-116",
+        "n": "Lecture hall",
+        "t": "hall",
+        "s": "L",
+        "al": ""
+       }
+      ]
+     ]
+    },
+    "2": {
+     "lo": [
+      [
+       {
+        "num": "E4-201",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E4-202",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E4-203",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E4-204",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E4-205",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E4-206",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E4-207",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E4-208",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "",
+        "n": "Toilets",
+        "t": "wc",
+        "s": "S",
+        "al": "hojatxona tualet wc restroom"
+       }
+      ]
+     ],
+     "hi": [
+      [
+       {
+        "num": "E4-209",
+        "n": "Teachers’ room",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E4-210",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E4-211",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E4-212",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E4-213",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E4-214",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E4-215",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E4-216",
+        "n": "Lecture hall",
+        "t": "hall",
+        "s": "L",
+        "al": ""
+       }
+      ]
+     ]
+    }
+   }
+  },
+  "ib": {
+   "floors": 3,
+   "levels": {
+    "1": {
+     "lo": [
+      [],
+      [
+       {
+        "num": "K-101",
+        "n": "Dean's office (IBKT)",
+        "t": "office",
+        "s": "S",
+        "al": "dekan dekanat"
+       },
+       {
+        "num": "K-102",
+        "n": "Deputy dean (IBKT)",
+        "t": "office",
+        "s": "S",
+        "al": "kompyuter"
+       },
+       {
+        "num": "K-103",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "",
+        "n": "Toilets",
+        "t": "wc",
+        "s": "S",
+        "al": "hojatxona tualet wc"
+       }
+      ]
+     ],
+     "hi": [
+      [
+       {
+        "num": "K-104",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "K-105",
+        "n": "Electronics lab",
+        "t": "lab",
+        "s": "S",
+        "al": "elektronika kompyuter"
+       },
+       {
+        "num": "",
+        "n": "Entrance hall",
+        "t": "entrance",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "K-106",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "K-107",
+        "n": "Department of Computer Engineering",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       }
+      ]
+     ]
+    },
+    "2": {
+     "lo": [
+      [],
+      [
+       {
+        "num": "K-201",
+        "n": "Computer lab",
+        "t": "lab",
+        "s": "S",
+        "al": "kompyuter"
+       },
+       {
+        "num": "K-202",
+        "n": "Computer lab",
+        "t": "lab",
+        "s": "S",
+        "al": "kompyuter"
+       },
+       {
+        "num": "K-203",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "",
+        "n": "Toilets",
+        "t": "wc",
+        "s": "S",
+        "al": "hojatxona tualet wc"
+       }
+      ]
+     ],
+     "hi": [
+      [
+       {
+        "num": "K-204",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "K-205",
+        "n": "Computer lab",
+        "t": "lab",
+        "s": "S",
+        "al": "elektronika kompyuter"
+       },
+       {
+        "num": "K-206",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "K-207",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "K-208",
+        "n": "Department of Information Technology",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       }
+      ]
+     ]
+    },
+    "3": {
+     "lo": [
+      [],
+      [
+       {
+        "num": "K-301",
+        "n": "Computer lab",
+        "t": "lab",
+        "s": "S",
+        "al": "kompyuter"
+       },
+       {
+        "num": "K-302",
+        "n": "Computer lab",
+        "t": "lab",
+        "s": "S",
+        "al": "kompyuter"
+       },
+       {
+        "num": "K-303",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "",
+        "n": "Toilets",
+        "t": "wc",
+        "s": "S",
+        "al": "hojatxona tualet wc"
+       }
+      ]
+     ],
+     "hi": [
+      [
+       {
+        "num": "K-304",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "K-305",
+        "n": "Computer lab",
+        "t": "lab",
+        "s": "S",
+        "al": "elektronika kompyuter"
+       },
+       {
+        "num": "K-306",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "K-307",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "K-308",
+        "n": "Department of Intelligent Systems",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       }
+      ]
+     ]
+    }
+   }
+  },
+  "ir": {
+   "floors": 2,
+   "levels": {
+    "1": {
+     "lo": [
+      [],
+      [
+       {
+        "num": "",
+        "n": "Catalogue and help desk",
+        "t": "office",
+        "s": "M",
+        "al": "katalog kompyuter"
+       },
+       {
+        "num": "",
+        "n": "Reading hall",
+        "t": "library",
+        "s": "L",
+        "al": "oqish zali kutubxona library"
+       }
+      ]
+     ],
+     "hi": [
+      [
+       {
+        "num": "",
+        "n": "Electronic library",
+        "t": "library",
+        "s": "M",
+        "al": "elektron kutubxona jurnal"
+       },
+       {
+        "num": "",
+        "n": "Entrance hall",
+        "t": "entrance",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "",
+        "n": "Book stacks",
+        "t": "library",
+        "s": "XL",
+        "al": "kitoblar fond"
+       }
+      ]
+     ]
+    },
+    "2": {
+     "lo": [
+      [],
+      [
+       {
+        "num": "",
+        "n": "Computer room",
+        "t": "lab",
+        "s": "M",
+        "al": "katalog kompyuter"
+       },
+       {
+        "num": "",
+        "n": "Reading hall 2",
+        "t": "library",
+        "s": "L",
+        "al": "oqish zali kutubxona library"
+       }
+      ]
+     ],
+     "hi": [
+      [
+       {
+        "num": "",
+        "n": "Periodicals",
+        "t": "library",
+        "s": "M",
+        "al": "elektron kutubxona jurnal"
+       },
+       {
+        "num": "",
+        "n": "Director of ARM",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "",
+        "n": "Quiet study hall",
+        "t": "library",
+        "s": "XL",
+        "al": "kitoblar fond"
+       }
+      ]
+     ]
+    }
+   }
+  },
+  "cf": {
+   "floors": 1,
+   "levels": {
+    "1": {
+     "rooms": [
+      {
+       "num": "",
+       "n": "Dining hall",
+       "t": "food",
+       "s": "XL",
+       "al": "oshxona ovqat stolovaya"
+      },
+      {
+       "num": "",
+       "n": "Kitchen",
+       "t": "service",
+       "s": "S",
+       "al": "oshxona"
+      }
+     ]
+    }
+   }
+  }
+ }
+}
