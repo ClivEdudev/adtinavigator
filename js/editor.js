@@ -16,7 +16,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
 
 (async function boot() {
   if (!window.ADTI_GEO && !SAME) { try { await loadScript(MAIN + '/js/geo.js?d=' + new Date().toISOString().slice(0, 10)) } catch (e) { } }
-  if (!window.ADTI_GEO) { try { await loadScript('js/geo.js?v=10') } catch (e) { } }
+  if (!window.ADTI_GEO) { try { await loadScript('js/geo.js?v=11') } catch (e) { } }
   if (!window.ADTI_GEO) { $('#card').innerHTML = '<h2>The building shapes could not load</h2><p class="help">Check your connection and reload the page.</p>'; return; }
   init();
 })();
@@ -26,7 +26,7 @@ const GEO = window.ADTI_GEO, { BLD, BLOCKS, TYPES, SIZE_NAMES, HOURS_TYPES, DAY_
 const KEY = 'adti-campus-draft', DONE_KEY = 'adti-editor-done', POS_KEY = 'adti-editor-pos', TOKEN_KEY = 'adti-gh-token';
 const EDIT = BLOCKS.filter(b => !b.closed);
 const HB = Object.keys(BLD).filter(k => !BLD[k].closed);
-const PREF = { eS: 'E-', w1: 'E1-', w2: 'E2-', w3: 'E3-', w4: 'E4-', ib: 'K-', ir: 'A-', cf: 'O-' };
+const PREF = { eS: 'E-', w1: 'E1-', w2: 'E2-', w3: 'E3-', w4: 'E4-', nA: 'E5-', n1: 'E6-', nB: 'E7-', ib: 'K-', ir: 'A-', cf: 'O-', bx: 'B-' };
 const card = $('#card'), outline = $('#outline'), jump = $('#jump'), savedEl = $('#saved'), bar = $('#bar');
 let D = null, PUB = null, Q = [], qi = 0, done = new Set(), U = [], RD = [], pendingSnap = false;
 const openDet = new Set(), panel = { k: null };
@@ -56,7 +56,7 @@ document.addEventListener('keydown', e => {
 
 /* ---------- keep the data in step with the floors and the fixed staircases ---------- */
 function normalize() {
-  D.blocks = D.blocks || {}; D.hours = D.hours || {}; D.version = 2;
+  D.blocks = D.blocks || {}; D.hours = D.hours || {}; D.version = Math.max(3, D.version || 0);
   for (const b of HB) if (!D.hours[b]) D.hours[b] = clone(DEFAULT_HOURS);
   for (const blk of EDIT) {
     const B = D.blocks[blk.id] || (D.blocks[blk.id] = { floors: 1, levels: {} });
@@ -161,7 +161,10 @@ function plan(blk, f, side) {
       h += `<text class="lbl" x="${lt.x}" y="${lt.z}" style="font-size:${fs * 1.5}px" text-anchor="${blk.axis === 'x' ? 'end' : 'middle'}" dominant-baseline="middle">Start</text>`;
     }
   }
-  h += `<text class="lbl" x="${x1 + m - 1}" y="${z0 - m + fs * 2}" style="font-size:${fs * 1.3}px" text-anchor="end">Main gate this way →</text>`;
+  { const G = GEO.GATE, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, ang = Math.atan2(G.z - cz, G.x - cx), k = (Math.round(ang / (Math.PI / 4)) + 8) % 8;
+    const ARW = ['\u2192', '\u2198', '\u2193', '\u2199', '\u2190', '\u2196', '\u2191', '\u2197'][k], dx = Math.cos(ang), dz = Math.sin(ang);
+    const tx = dx > .35 ? x1 + m - 1 : dx < -.35 ? x0 - m + 1 : cx, tz = dz > .35 ? z1 + m - fs * .6 : dz < -.35 ? z0 - m + fs * 2 : cz, an = dx > .35 ? 'end' : dx < -.35 ? 'start' : 'middle';
+    h += `<text class="lbl" x="${tx}" y="${tz}" style="font-size:${fs * 1.3}px" text-anchor="${an}">${dx < -.35 ? ARW + ' Main gate' : 'Main gate ' + ARW}</text>`; }
   return `<svg class="plan" viewBox="${x0 - m} ${z0 - m} ${W + 2 * m} ${z1 - z0 + 2 * m}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Floor plan of ${esc(blkTitle(blk))}, floor ${f}, with this side highlighted">${h}</svg>`;
 }
 
@@ -276,8 +279,8 @@ function issues() {
   for (const x of allRooms()) { if (!x.r.n) continue; const k = (x.r.num || '').trim().toLowerCase(); if (k) (nums[k] = nums[k] || []).push(x); }
   const qOf = x => Q.findIndex(q => q.key === `${x.blk.id}:${x.f}:${x.side}`);
   for (const k in nums) if (nums[k].length > 1) out.push({ t: `Room number “${k.toUpperCase()}” is used ${nums[k].length} times.`, q: qOf(nums[k][1]), at: nums[k][1] });
-  for (const id of ['ib', 'ir']) { const blk = EDIT.find(b => b.id === id); const has = ['lo', 'hi'].some(s => listsOf(blk, 1, s).some(l => l.some(r => r.t === 'entrance')));
-    if (!has) out.push({ t: `The ${BLD[blk.b].short} building has no entrance hall on floor 1, so routes can't enter it from outside.`, q: Q.findIndex(q => q.key === `${id}:1:hi`) }); }
+  for (const id of ['ib', 'ir', 'bx']) { const blk = EDIT.find(b => b.id === id); const has = ['lo', 'hi'].some(s => listsOf(blk, 1, s).some(l => l.some(r => r.t === 'entrance')));
+    if (!has) out.push({ t: `The ${BLD[blk.b].short} building has no entrance hall on floor 1, so routes can't enter it from outside.`, q: Q.findIndex(q => q.key === `${id}:1:lo`) }); }
   for (const b of HB) { const h = D.hours[b]; if (!h || !h.days.length || !h.o || !h.c) out.push({ t: `${BLD[b].name} has no opening hours, so its offices show no hours.`, q: 1 }); }
   const unnum = [...allRooms()].filter(x => x.r.n && !x.r.num && !['wc', 'entrance', 'service'].includes(x.r.t));
   if (unnum.length) out.push({ t: `${unnum.length} rooms have no number yet. They still work, but people can't search for them by number.`, q: qOf(unnum[0]), at: unnum[0] });
@@ -602,6 +605,8 @@ async function fetchPublished() { const r = await fetch(mainUrl('data/campus.jso
 (async function start() {
   try { const d = store.get(KEY); if (d) D = JSON.parse(d); } catch (e) { D = null; }
   try { PUB = await fetchPublished(); } catch (e) { PUB = null; }
+  /* drafts made for the old campus layout (before version 3) are set aside, not mixed into the new buildings */
+  if (D && (D.version || 0) < 3 && PUB) { store.set(KEY + '-old', JSON.stringify(D)); D = null; store.del(DONE_KEY); store.del(POS_KEY); }
   if (!D) { if (!PUB) { card.innerHTML = `<h2>The room data could not load</h2><p class="help">The editor reads the rooms from ${esc(SAME ? 'this site' : MAIN)}. Check your connection and reload.</p>`; return; } D = clone(PUB); }
   try { done = new Set(JSON.parse(store.get(DONE_KEY) || '[]')); } catch (e) { done = new Set(); }
   normalize(); buildQ(); undoBtns();

@@ -1,5 +1,5 @@
 {
- "version": 2,
+ "version": 3,
  "note": "Made with the ADTI room details editor. Rooms and hours are sample values until the real ones are entered.",
  "hours": {
   "eco": {
@@ -53,6 +53,18 @@
    "o": "08:00",
    "c": "16:00",
    "b": ""
+  },
+  "acc": {
+   "days": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "o": "09:00",
+   "c": "17:00",
+   "b": "13:00–14:00"
   }
  },
  "blocks": {
@@ -175,7 +187,9 @@
         "t": "class",
         "s": "S",
         "al": ""
-       },
+       }
+      ],
+      [
        {
         "num": "E-115",
         "n": "Lecture room",
@@ -213,7 +227,8 @@
         "s": "S",
         "al": ""
        }
-      ]
+      ],
+      []
      ],
      "hi": [
       [],
@@ -462,7 +477,9 @@
         "t": "class",
         "s": "S",
         "al": ""
-       },
+       }
+      ],
+      [
        {
         "num": "E-216",
         "n": "Lecture room",
@@ -500,7 +517,8 @@
         "s": "S",
         "al": ""
        }
-      ]
+      ],
+      []
      ],
      "hi": [
       [],
@@ -2002,31 +2020,90 @@
     }
    }
   },
-  "ib": {
-   "floors": 3,
+  "n1": {
+   "floors": 2,
    "levels": {
     "1": {
      "lo": [
-      [],
       [
        {
-        "num": "K-101",
-        "n": "Dean's office (IBKT)",
-        "t": "office",
-        "s": "S",
-        "al": "dekan dekanat"
-       },
-       {
-        "num": "K-102",
-        "n": "Deputy dean (IBKT)",
-        "t": "office",
-        "s": "S",
-        "al": "kompyuter"
-       },
-       {
-        "num": "K-103",
+        "num": "E6-101",
         "n": "Lecture room",
         "t": "class",
+        "s": "S",
+        "al": ""
+       }
+      ]
+     ],
+     "hi": [
+      [
+       {
+        "num": "E6-102",
+        "n": "Teachers' room",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       }
+      ]
+     ]
+    },
+    "2": {
+     "lo": [
+      [
+       {
+        "num": "E6-201",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       }
+      ]
+     ],
+     "hi": [
+      [
+       {
+        "num": "E6-202",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       }
+      ]
+     ]
+    }
+   }
+  },
+  "nA": {
+   "floors": 2,
+   "levels": {
+    "1": {
+     "lo": [
+      [
+       {
+        "num": "E5-101",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E5-102",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E5-103",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "M",
+        "al": ""
+       },
+       {
+        "num": "E5-104",
+        "n": "Department office",
+        "t": "office",
         "s": "S",
         "al": ""
        },
@@ -2035,11 +2112,167 @@
         "n": "Toilets",
         "t": "wc",
         "s": "S",
-        "al": "hojatxona tualet wc"
+        "al": "hojatxona tualet wc restroom"
        }
       ]
      ],
      "hi": [
+      [],
+      [
+       {
+        "num": "E5-105",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E5-106",
+        "n": "Computer lab",
+        "t": "lab",
+        "s": "M",
+        "al": ""
+       }
+      ],
+      []
+     ]
+    },
+    "2": {
+     "lo": [
+      [
+       {
+        "num": "E5-201",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E5-202",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E5-203",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "M",
+        "al": ""
+       },
+       {
+        "num": "E5-204",
+        "n": "Department office",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "",
+        "n": "Toilets",
+        "t": "wc",
+        "s": "S",
+        "al": "hojatxona tualet wc restroom"
+       }
+      ]
+     ],
+     "hi": [
+      [],
+      [
+       {
+        "num": "E5-205",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E5-206",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "M",
+        "al": ""
+       }
+      ],
+      []
+     ]
+    }
+   }
+  },
+  "nB": {
+   "floors": 2,
+   "levels": {
+    "1": {
+     "lo": [
+      [
+       {
+        "num": "E7-101",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       }
+      ]
+     ],
+     "hi": [
+      [
+       {
+        "num": "",
+        "n": "Toilets",
+        "t": "wc",
+        "s": "S",
+        "al": "hojatxona tualet wc restroom"
+       },
+       {
+        "num": "E7-102",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       }
+      ]
+     ]
+    },
+    "2": {
+     "lo": [
+      [
+       {
+        "num": "E7-201",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       }
+      ]
+     ],
+     "hi": [
+      [
+       {
+        "num": "E7-202",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "E7-203",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       }
+      ]
+     ]
+    }
+   }
+  },
+  "ib": {
+   "floors": 3,
+   "levels": {
+    "1": {
+     "lo": [
+      [],
       [
        {
         "num": "K-104",
@@ -2076,34 +2309,8 @@
         "s": "S",
         "al": ""
        }
-      ]
-     ]
-    },
-    "2": {
-     "lo": [
-      [],
+      ],
       [
-       {
-        "num": "K-201",
-        "n": "Computer lab",
-        "t": "lab",
-        "s": "S",
-        "al": "kompyuter"
-       },
-       {
-        "num": "K-202",
-        "n": "Computer lab",
-        "t": "lab",
-        "s": "S",
-        "al": "kompyuter"
-       },
-       {
-        "num": "K-203",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
        {
         "num": "",
         "n": "Toilets",
@@ -2114,6 +2321,34 @@
       ]
      ],
      "hi": [
+      [
+       {
+        "num": "K-101",
+        "n": "Dean's office (IBKT)",
+        "t": "office",
+        "s": "S",
+        "al": "dekan dekanat"
+       },
+       {
+        "num": "K-102",
+        "n": "Deputy dean (IBKT)",
+        "t": "office",
+        "s": "S",
+        "al": "kompyuter"
+       },
+       {
+        "num": "K-103",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       }
+      ]
+     ]
+    },
+    "2": {
+     "lo": [
+      [],
       [
        {
         "num": "K-204",
@@ -2150,34 +2385,8 @@
         "s": "S",
         "al": ""
        }
-      ]
-     ]
-    },
-    "3": {
-     "lo": [
-      [],
+      ],
       [
-       {
-        "num": "K-301",
-        "n": "Computer lab",
-        "t": "lab",
-        "s": "S",
-        "al": "kompyuter"
-       },
-       {
-        "num": "K-302",
-        "n": "Computer lab",
-        "t": "lab",
-        "s": "S",
-        "al": "kompyuter"
-       },
-       {
-        "num": "K-303",
-        "n": "Lecture room",
-        "t": "class",
-        "s": "S",
-        "al": ""
-       },
        {
         "num": "",
         "n": "Toilets",
@@ -2188,6 +2397,34 @@
       ]
      ],
      "hi": [
+      [
+       {
+        "num": "K-201",
+        "n": "Computer lab",
+        "t": "lab",
+        "s": "S",
+        "al": "kompyuter"
+       },
+       {
+        "num": "K-202",
+        "n": "Computer lab",
+        "t": "lab",
+        "s": "S",
+        "al": "kompyuter"
+       },
+       {
+        "num": "K-203",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       }
+      ]
+     ]
+    },
+    "3": {
+     "lo": [
+      [],
       [
        {
         "num": "K-304",
@@ -2224,6 +2461,40 @@
         "s": "S",
         "al": ""
        }
+      ],
+      [
+       {
+        "num": "",
+        "n": "Toilets",
+        "t": "wc",
+        "s": "S",
+        "al": "hojatxona tualet wc"
+       }
+      ]
+     ],
+     "hi": [
+      [
+       {
+        "num": "K-301",
+        "n": "Computer lab",
+        "t": "lab",
+        "s": "S",
+        "al": "kompyuter"
+       },
+       {
+        "num": "K-302",
+        "n": "Computer lab",
+        "t": "lab",
+        "s": "S",
+        "al": "kompyuter"
+       },
+       {
+        "num": "K-303",
+        "n": "Lecture room",
+        "t": "class",
+        "s": "S",
+        "al": ""
+       }
       ]
      ]
     }
@@ -2234,25 +2505,6 @@
    "levels": {
     "1": {
      "lo": [
-      [],
-      [
-       {
-        "num": "",
-        "n": "Catalogue and help desk",
-        "t": "office",
-        "s": "M",
-        "al": "katalog kompyuter"
-       },
-       {
-        "num": "",
-        "n": "Reading hall",
-        "t": "library",
-        "s": "L",
-        "al": "oqish zali kutubxona library"
-       }
-      ]
-     ],
-     "hi": [
       [
        {
         "num": "",
@@ -2276,29 +2528,29 @@
         "al": "kitoblar fond"
        }
       ]
-     ]
-    },
-    "2": {
-     "lo": [
+     ],
+     "hi": [
       [],
       [
        {
         "num": "",
-        "n": "Computer room",
-        "t": "lab",
+        "n": "Catalogue and help desk",
+        "t": "office",
         "s": "M",
         "al": "katalog kompyuter"
        },
        {
         "num": "",
-        "n": "Reading hall 2",
+        "n": "Reading hall",
         "t": "library",
         "s": "L",
         "al": "oqish zali kutubxona library"
        }
       ]
-     ],
-     "hi": [
+     ]
+    },
+    "2": {
+     "lo": [
       [
        {
         "num": "",
@@ -2320,6 +2572,25 @@
         "t": "library",
         "s": "XL",
         "al": "kitoblar fond"
+       }
+      ]
+     ],
+     "hi": [
+      [],
+      [
+       {
+        "num": "",
+        "n": "Computer room",
+        "t": "lab",
+        "s": "M",
+        "al": "katalog kompyuter"
+       },
+       {
+        "num": "",
+        "n": "Reading hall 2",
+        "t": "library",
+        "s": "L",
+        "al": "oqish zali kutubxona library"
        }
       ]
      ]
@@ -2345,6 +2616,145 @@
        "s": "S",
        "al": "oshxona"
       }
+     ]
+    }
+   }
+  },
+  "bx": {
+   "floors": 2,
+   "levels": {
+    "1": {
+     "lo": [
+      [
+       {
+        "num": "B-101",
+        "n": "Archive",
+        "t": "service",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "B-102",
+        "n": "Contracts office",
+        "t": "office",
+        "s": "S",
+        "al": "kontrakt shartnoma contract tolov"
+       },
+       {
+        "num": "B-103",
+        "n": "Scholarship office",
+        "t": "office",
+        "s": "S",
+        "al": "stipendiya scholarship"
+       },
+       {
+        "num": "",
+        "n": "Entrance hall",
+        "t": "entrance",
+        "s": "S",
+        "al": ""
+       }
+      ],
+      []
+     ],
+     "hi": [
+      [
+       {
+        "num": "B-104",
+        "n": "Cashier",
+        "t": "office",
+        "s": "S",
+        "al": "kassa kassir pul tolov payment"
+       },
+       {
+        "num": "B-105",
+        "n": "Accounting department",
+        "t": "office",
+        "s": "M",
+        "al": "buxgalteriya"
+       },
+       {
+        "num": "B-106",
+        "n": "Chief accountant",
+        "t": "office",
+        "s": "S",
+        "al": "bosh buxgalter"
+       },
+       {
+        "num": "B-107",
+        "n": "Payroll office",
+        "t": "office",
+        "s": "S",
+        "al": "oylik maosh"
+       },
+       {
+        "num": "",
+        "n": "Toilets",
+        "t": "wc",
+        "s": "S",
+        "al": "hojatxona tualet wc restroom"
+       }
+      ]
+     ]
+    },
+    "2": {
+     "lo": [
+      [
+       {
+        "num": "B-201",
+        "n": "Planning and finance department",
+        "t": "office",
+        "s": "M",
+        "al": "reja moliya"
+       },
+       {
+        "num": "B-202",
+        "n": "Office",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "B-203",
+        "n": "Meeting room",
+        "t": "hall",
+        "s": "M",
+        "al": "majlis zali"
+       }
+      ],
+      []
+     ],
+     "hi": [
+      [
+       {
+        "num": "B-204",
+        "n": "Office",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "B-205",
+        "n": "Office",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "B-206",
+        "n": "Office",
+        "t": "office",
+        "s": "S",
+        "al": ""
+       },
+       {
+        "num": "",
+        "n": "Toilets",
+        "t": "wc",
+        "s": "S",
+        "al": "hojatxona tualet wc restroom"
+       }
+      ]
      ]
     }
    }

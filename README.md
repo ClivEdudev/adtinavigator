@@ -51,6 +51,10 @@ https://YOUR-SITE.netlify.app/#from-r-e-208
 https://YOUR-SITE.netlify.app/#from-r-e-208-to-r-e-101
 ```
 
+## Campus layout
+
+The layout follows the satellite view: the Economics building (main corridor, four long wings towards Prospekt Babura and a courtyard block towards the stadium), IBKT along Prospekt Babura next to the main gate, the two dormitory buildings behind IBKT, ARM, the cafeteria with its garden, the accounting building (Buxgalteriya) by the stadium, the stadium itself, and the new dormitory that is being built. Sizes were measured from the satellite picture (about ±3 m) and can be corrected from the official plan in `js/geo.js`.
+
 ## Filling in the real rooms
 
 Use the room details editor: `/editor.html` on this site, or the separate editor site (its own zip, `adti-editor-site`). Both do the same thing:

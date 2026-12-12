@@ -3,40 +3,83 @@
    staircases and wing joints are, which stay fixed while the room lists change. */
 window.ADTI_GEO = (function () {
   'use strict';
-  /* Coordinates are metres. x runs along the long main building from its north-west end (x=0) to the
-     south-east end near the main gate (x=150); z runs across it (north-east negative, the wings positive). */
+  /* Coordinates are metres, measured from the satellite view. x runs along the long main corridor of the
+     Economics building, from its north-west end (x=0) towards the south-east (the internal road is at x≈110);
+     z runs across it: north-east (towards the stadium) is negative, south-west (towards Prospekt Babura) positive.
+     Every building on the campus is lined up with these two directions. */
   const BLD = {
     eco: { name: 'Faculty of Economics and Management', short: 'Economics', uz: 'Iqtisodiyot va boshqaruv fakulteti', alias: 'iqtisodiyot boshqaruv economics management bosh bino main' },
     ibkt: { name: 'IBKT faculty', short: 'IBKT', uz: 'IBKT fakulteti', alias: 'ibkt kompyuter texnologiyalari computer it fakultet' },
     irc: { name: 'Information Resource Centre', short: 'ARM', uz: 'Axborot resurs markazi', alias: 'arm axborot resurs markazi kutubxona library irc biblioteka' },
     cafe: { name: 'Cafeteria', short: 'Cafeteria', uz: 'Oshxona', alias: 'oshxona stolovaya cafe canteen ovqat food' },
-    dorm: { name: 'Student dormitory', short: 'Dormitory', uz: 'Talabalar turar joyi', closed: true, alias: 'yotoqxona dorm dormitory turar joy obshejitie' }
+    acc: { name: 'Accounting building', short: 'Buxgalteriya', uz: 'Buxgalteriya', alias: 'buxgalteriya bugalteriya accounting kassa cashier tolov to\'lov kontrakt stipendiya scholarship' },
+    dorm: { name: 'Student dormitory', short: 'Dormitory', uz: 'Talabalar turar joyi', closed: true, alias: 'yotoqxona dorm dormitory turar joy obshejitie ttj' },
+    ndorm: { name: 'New dormitory (under construction)', short: 'New dormitory', uz: 'Yangi talabalar turar joyi', closed: true, site: true, alias: 'yangi yotoqxona new dormitory qurilish' }
   };
-  const WING_X = [0, 42, 78, 114];
+  const WINGS = [[0, 12], [22, 34], [46, 58], [71, 83]];
   const BLOCKS = [
-    { id: 'eS', b: 'eco', label: 'Main block', axis: 'x', a0: 0, a1: 150, c0: 0, c1: 13,
-      sides: { lo: 'north-east side (facing IBKT and the yard)', hi: 'south-west side (where the four wings join)' },
+    { id: 'eS', b: 'eco', label: 'Main block', axis: 'x', a0: 0, a1: 99, c0: 0, c1: 13,
+      sides: { lo: 'north-east side (towards the stadium and the courtyard)', hi: 'south-west side (where the four long wings join)' },
       start: 'the north-west end, farthest from the main gate',
       anchors: [
-        { side: 'lo', k: 'stairs', a0: 18, a1: 27, name: 'North-west staircase' },
-        { side: 'lo', k: 'stairs', a0: 123, a1: 132, name: 'South-east staircase' },
-        ...WING_X.map((x, i) => ({ side: 'hi', k: 'wing', w: 'w' + (i + 1), a0: x, a1: x + 12, name: 'Wing ' + (i + 1) + ' joins here' }))
+        { side: 'lo', k: 'stairs', a0: 14, a1: 23, name: 'North-west staircase' },
+        { side: 'lo', k: 'wing', w: 'n1', at: 'a1', a0: 56, a1: 66, name: 'Courtyard link 1 joins here' },
+        { side: 'lo', k: 'stairs', a0: 72, a1: 81, name: 'South-east staircase' },
+        { side: 'lo', k: 'wing', w: 'nB', at: 'a1', a0: 88, a1: 99, name: 'Courtyard link 2 joins here' },
+        ...WINGS.map(([x0, x1], i) => ({ side: 'hi', k: 'wing', w: 'w' + (i + 1), at: 'a0', a0: x0, a1: x1, name: 'Wing ' + (i + 1) + ' joins here' }))
       ] },
-    ...WING_X.map((x, i) => ({ id: 'w' + (i + 1), b: 'eco', label: 'Wing ' + (i + 1), wing: i + 1, axis: 'z', a0: 13, a1: 67, c0: x, c1: x + 12,
+    ...WINGS.map(([x0, x1], i) => ({ id: 'w' + (i + 1), b: 'eco', label: 'Wing ' + (i + 1), wing: i + 1, joins: ['a0'], axis: 'z', a0: 13, a1: 48, c0: x0, c1: x1,
       sides: { lo: 'side nearer the north-west end of the campus', hi: 'side nearer the main gate' },
       start: 'where the wing meets the main corridor', anchors: [] })),
-    { id: 'ib', b: 'ibkt', label: 'IBKT building', axis: 'x', a0: 126, a1: 160, c0: -40, c1: -26,
-      sides: { lo: 'back side (away from the main building)', hi: 'front side (facing the main building)' },
-      start: 'the end farther from the main gate',
-      anchors: [{ side: 'lo', k: 'stairs', a0: 126, a1: 135, name: 'Staircase' }] },
-    { id: 'ir', b: 'irc', label: 'ARM building', axis: 'x', a0: 48, a1: 78, c0: -46, c1: -30,
-      sides: { lo: 'back side (towards the stadium)', hi: 'front side (facing the main building)' },
-      start: 'the end nearer the cafeteria',
-      anchors: [{ side: 'lo', k: 'stairs', a0: 48, a1: 57, name: 'Staircase' }] },
-    { id: 'cf', b: 'cafe', label: 'Cafeteria', axis: 'x', a0: 6, a1: 32, c0: -52, c1: -36, open: true,
-      sides: { all: 'the whole building (one row of rooms)' }, start: 'the end farther from the main gate', anchors: [] },
-    { id: 'dm', b: 'dorm', label: 'Dormitory', axis: 'x', a0: 86, a1: 122, c0: -54, c1: -36, closed: true, floors: 5, anchors: [] }
+    { id: 'n1', b: 'eco', label: 'Courtyard link 1', wing: 5, joins: ['a0', 'a1'], axis: 'z', a0: -20, a1: 0, c0: 56, c1: 66,
+      sides: { lo: 'north-west side (outside)', hi: 'south-east side (facing the courtyard)' },
+      start: 'the courtyard wing end (away from the main corridor)', anchors: [] },
+    { id: 'nA', b: 'eco', label: 'Courtyard wing', wing: 6, joins: [], axis: 'x', a0: 56, a1: 99, c0: -32, c1: -20,
+      sides: { lo: 'north-east side (towards the stadium)', hi: 'south-west side (facing the courtyard)' },
+      start: 'the north-west end',
+      anchors: [
+        { side: 'hi', k: 'wing', w: 'n1', at: 'a0', a0: 56, a1: 66, name: 'Courtyard link 1 joins here' },
+        { side: 'hi', k: 'wing', w: 'nB', at: 'a0', a0: 88, a1: 99, name: 'Courtyard link 2 joins here' }
+      ] },
+    { id: 'nB', b: 'eco', label: 'Courtyard link 2', wing: 7, joins: ['a0', 'a1'], axis: 'z', a0: -20, a1: 0, c0: 88, c1: 99,
+      sides: { lo: 'north-west side (facing the courtyard)', hi: 'south-east side (towards the road)' },
+      start: 'the courtyard wing end (away from the main corridor)', anchors: [] },
+    { id: 'ib', b: 'ibkt', label: 'IBKT building', axis: 'x', a0: 107, a1: 198, c0: 87, c1: 99,
+      sides: { lo: 'north-east side (facing the dormitory and the car park)', hi: 'south-west side (facing Prospekt Babura)' },
+      start: 'the north-west end, next to the main gate',
+      anchors: [{ side: 'lo', k: 'stairs', a0: 107, a1: 116, name: 'Staircase by the gate' }, { side: 'lo', k: 'stairs', a0: 180, a1: 189, name: 'South-east staircase' }] },
+    { id: 'ir', b: 'irc', label: 'ARM building', axis: 'z', a0: -13, a1: 13, c0: 118, c1: 130,
+      sides: { lo: 'west side (facing the road and the main building)', hi: 'east side (facing the garden)' },
+      start: 'the north end, nearer the accounting building',
+      anchors: [{ side: 'hi', k: 'stairs', a0: -13, a1: -4, name: 'Staircase' }] },
+    { id: 'cf', b: 'cafe', label: 'Cafeteria', axis: 'z', a0: -18, a1: 6, c0: 174, c1: 188, open: true,
+      sides: { all: 'the whole building (one row of rooms)' }, start: 'the north end', anchors: [] },
+    { id: 'bx', b: 'acc', label: 'Accounting building', axis: 'z', a0: -98, a1: -36, c0: 126, c1: 139,
+      sides: { lo: 'west side (facing the stadium and the road)', hi: 'east side (away from the campus)' },
+      start: 'the far north end, by the stadium',
+      anchors: [{ side: 'lo', k: 'stairs', a0: -45, a1: -36, name: 'Staircase by the entrance' }] },
+    { id: 'dm', b: 'dorm', label: 'Dormitory 1', axis: 'x', a0: 115, a1: 191, c0: 49, c1: 61, closed: true, floors: 5, anchors: [] },
+    { id: 'dm2', b: 'dorm', label: 'Dormitory 2', axis: 'x', a0: 122, a1: 192, c0: 18, c1: 33, closed: true, floors: 3, anchors: [] },
+    { id: 'nd', b: 'ndorm', label: 'New dormitory', axis: 'x', a0: 40, a1: 96, c0: 64, c1: 96, closed: true, floors: 10, anchors: [] }
   ];
+  /* outdoor paths: [x0, z0, x1, z1]. Doors and places connect to the nearest one. */
+  const PATHS = [
+    [110, 103, 110, -35],   // the internal road from the main gate past the Economics building, up to the accounting building
+    [30, 103, 202, 103],    // pavement along Prospekt Babura
+    [110, 74, 196, 74],     // lane between IBKT and the dormitory (car park)
+    [110, 56, -4, 56],      // lane between the wings and the new dormitory
+    [-4, 56, -4, -35],      // round the north-west end of the Economics building
+    [124, -35, -4, -35],    // yard path towards the stadium, behind the Economics building
+    [124, -35, 124, -100],  // along the front of the accounting building
+    [110, 15.5, 171, 15.5], // garden path between ARM and the dormitory, to the cafeteria
+    [171, 15.5, 171, -10]
+  ];
+  const GATE = { x: 103, z: 103, name: 'Main gate' };
+  const PLACES = [
+    { id: 'dormitory', name: 'Student dormitory', x: 152, z: 63, alias: 'yotoqxona dorm turar joy obshejitie ttj' },
+    { id: 'stadium', name: 'Stadium (Arena Narkhoz)', x: 62, z: -78, alias: 'stadion futbol football sport maydon arena narkhoz', title: 'the stadium' }
+  ];
+  const STADIUM = { x: 62, z: -78, rx: 62, rz: 30, rot: -18 };
   const SIZES = { S: 6, M: 9, L: 12, XL: 15 };
   const SIZE_NAMES = { S: 'Small (about 6 m)', M: 'Medium (about 9 m)', L: 'Large (about 12 m)', XL: 'Very large (15 m or more)' };
   const TYPES = {
@@ -110,9 +153,9 @@ window.ADTI_GEO = (function () {
         }
       }
       const x = anchors[i];
-      if (x) out.push({ k: x.k === 'stairs' ? 'stairs' : 'open', a0: x.a0, a1: x.a1, wing: x.w });
+      if (x) out.push({ k: x.k === 'stairs' ? 'stairs' : 'open', a0: x.a0, a1: x.a1, wing: x.w, at: x.at || 'a0' });
     });
     return out;
   }
-  return { BLD, BLOCKS, SIZES, SIZE_NAMES, TYPES, HOURS_TYPES, DAY_NAMES, DEFAULT_HOURS, dayRange, hoursText, hoursStatus, toXZ, floorsOf, segments, tokens };
+  return { BLD, BLOCKS, PATHS, GATE, PLACES, STADIUM, SIZES, SIZE_NAMES, TYPES, HOURS_TYPES, DAY_NAMES, DEFAULT_HOURS, dayRange, hoursText, hoursStatus, toXZ, floorsOf, segments, tokens };
 })();

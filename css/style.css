@@ -181,3 +181,6 @@ select:focus,input:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 
 #hrs.shut b i{background:#c2553f}
 #hrs span{font-size:13px;color:var(--mute)}
 #hrs p{margin:4px 0 0;font-size:13px}
+#map .grass{fill:light-dark(#b9cfa8,#1d2b22)}
+#map .rd{font-size:3.4px;letter-spacing:.3px;fill:light-dark(#eef0f3,#8b95a6);text-anchor:start}
+#map .gt circle{fill:#c9a24a;stroke:#fff;stroke-width:.4}

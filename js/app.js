@@ -5,7 +5,7 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-const VERSION='10';
+const VERSION='11';
 
 /* fonts load without blocking the page */
 {const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap';document.head.appendChild(l)}
@@ -76,7 +76,7 @@ function buildCampus(data){
             const pc=toXZ(blk,am,bm);
             const on=node('op:'+blk.id+side+Math.round(s.a0*10)+':'+f,pc.x,pc.z,f,{t:'open',slot:s,b});s.node=on;
             cor.add(am);pend.push([on,am]);
-            if(tok.wing)junction[tok.wing+':'+f]=on;
+            if(tok.wing)junction[tok.wing+':'+tok.at+':'+f]=on;
             if(tok.k==='lobby'){
               const pe=toXZ(blk,am,out);
               const en=node('ed:'+blk.id+':'+side+Math.round(s.a0*10),pe.x,pe.z,f,{t:'edoor',b,name:tok.n.toLowerCase().includes('entrance')?tok.n.toLowerCase():'entrance'});
@@ -91,23 +91,27 @@ function buildCampus(data){
     }
   }
   for(const s of STAIRS){const up=STAIRS.find(u=>u.key===s.key&&u.f===s.f+1);if(up)link('st:'+s.key+':'+s.f,'st:'+up.key+':'+up.f,10)}
-  for(const w of BLOCKS.filter(b=>b.wing))for(let f=1;f<=w.floors;f++)link(`k:${w.id}:${f}:${w.a0+.5}`,junction[w.id+':'+f]);
-  /* fixed outer doors: the main building's south-east end and the cafeteria */
-  {const e=node('ed:eS:end',150.3,6.5,1,{t:'edoor',b:'eco',name:'south-east entrance'});link(e,'k:eS:1:149.5');}
-  {const cf=BLOCKS.find(b=>b.id==='cf'),dr=R.find(r=>r.blk==='cf'&&r.f===1&&14>=r.a0&&14<=r.a1)||R.find(r=>r.blk==='cf');
-   if(dr){const e=node('ed:cf',14,cf.c1+.3,1,{t:'edoor',b:'cafe',name:'entrance'});link(e,'c:'+dr.id);DOORS.push({blk:cf,side:'all',a:14,c:cf.c1,f:1,node:e,x:14,z:cf.c1,fixed:true})}}
+  for(const w of BLOCKS.filter(b=>b.joins&&b.joins.length))for(let f=1;f<=w.floors;f++)for(const end of w.joins){
+    const jn=junction[w.id+':'+end+':'+f];if(jn)link(`k:${w.id}:${f}:${end==='a0'?w.a0+.5:w.a1-.5}`,jn);
+  }
+  /* fixed outer doors: the Economics building's south-east end (facing the road) and the cafeteria's garden door */
+  {const e=node('ed:eS:end',99.3,6.5,1,{t:'edoor',b:'eco',name:'south-east entrance'});link(e,'k:eS:1:98.5');DOORS.push({blk:BLOCKS[0],side:'end',a:6.5,c:99,f:1,node:e,x:99.3,z:6.5,fixed:true});}
+  {const cf=BLOCKS.find(b=>b.id==='cf'),da=-6,dr=R.find(r=>r.blk==='cf'&&r.f===1&&da>=r.a0&&da<=r.a1)||R.find(r=>r.blk==='cf');
+   if(dr){const p=toXZ(cf,da,cf.c0-.3);const e=node('ed:cf',p.x,p.z,1,{t:'edoor',b:'cafe',name:'garden entrance'});link(e,'c:'+dr.id);DOORS.push({blk:cf,side:'lo',a:da,c:cf.c0,f:1,node:e,x:p.x,z:p.z,fixed:true})}}
   /* outdoor places */
   const addPlace=(id,name,x,z,alias,title)=>{const r={id,num:'',name,type:'place',alias,b:null,f:1,kind:'place',cx:x,cz:z,label:name,title:title||'the '+name.toLowerCase()};R.push(r);byId[id]=r;node('c:'+id,x,z,1,{t:'place',r})};
-  addPlace('dormitory','Student dormitory',104,-35.6,'yotoqxona dorm turar joy obshejitie');
-  addPlace('stadium','Stadium',82,-74,'stadion futbol football sport maydon arena','the stadium');
-  /* campus paths: one walkway from the main gate with a spur to every front door */
-  const walk=[['gate',168],['o1',156],['oDM',104],['oST',82],['oCF',14]];
-  for(const [id,x] of walk)node(id,x,-14,1,{t:id==='gate'?'gate':'out'});
-  for(const d of DOORS){if(d.fixed)continue;const front=(d.blk.id==='eS'&&d.side==='lo')||(['ib','ir'].includes(d.blk.id)&&d.side==='hi');
-    if(front){const id='sp:'+d.node;node(id,d.x,-14,1,{t:'out'});link(id,d.node);walk.push([id,d.x])}}
-  walk.sort((p,q)=>q[1]-p[1]).forEach((w,i,arr)=>{if(i)link(arr[i-1][0],w[0])});
-  node('oSE',156,6.5,1,{t:'out'});node('oST2',82,-60,1,{t:'out'});
-  [['o1','oSE'],['oSE','ed:eS:end'],['oST','oST2'],['oST2','c:stadium'],['oDM','c:dormitory'],['oCF','ed:cf']].forEach(([a,b])=>link(a,b));
+  for(const p of GEO.PLACES)addPlace(p.id,p.name,p.x,p.z,p.alias,p.title);
+  /* campus paths: every door and place joins the nearest path; paths join where they meet */
+  const P=GEO.PATHS.map(([x0,z0,x1,z1])=>({x0,z0,x1,z1,pts:[]}));
+  const proj=(sg,x,z)=>{const dx=sg.x1-sg.x0,dz=sg.z1-sg.z0,L=dx*dx+dz*dz,t=Math.max(0,Math.min(1,((x-sg.x0)*dx+(z-sg.z0)*dz)/L));return {t,x:sg.x0+dx*t,z:sg.z0+dz*t,d:Math.hypot(sg.x0+dx*t-x,sg.z0+dz*t-z)}};
+  const okey=(x,z)=>`o:${Math.round(x*2)/2}:${Math.round(z*2)/2}`;
+  const onPath=(x,z)=>{let best=null,bs=null;for(const sg of P){const q=proj(sg,x,z);if(!best||q.d<best.d){best=q;bs=sg}}const id=okey(best.x,best.z);node(id,best.x,best.z,1,{t:'out'});bs.pts.push([best.t,id]);return id};
+  for(const sg of P){sg.pts.push([0,okey(sg.x0,sg.z0)],[1,okey(sg.x1,sg.z1)]);node(okey(sg.x0,sg.z0),sg.x0,sg.z0,1,{t:'out'});node(okey(sg.x1,sg.z1),sg.x1,sg.z1,1,{t:'out'})}
+  for(const sg of P)for(const o of P){if(o===sg)continue;for(const [x,z] of [[o.x0,o.z0],[o.x1,o.z1]]){const q=proj(sg,x,z);if(q.d<.6&&q.t>0&&q.t<1)sg.pts.push([q.t,okey(x,z)])}}
+  node('gate',GEO.GATE.x,GEO.GATE.z,1,{t:'gate'});link('gate',onPath(GEO.GATE.x,GEO.GATE.z));
+  for(const d of DOORS)link(d.node,onPath(d.x,d.z));
+  for(const p of GEO.PLACES)link('c:'+p.id,onPath(p.x,p.z));
+  for(const sg of P){sg.pts.sort((a,b)=>a[0]-b[0]);for(let k=1;k<sg.pts.length;k++)if(sg.pts[k][1]!==sg.pts[k-1][1])link(sg.pts[k-1][1],sg.pts[k][1])}
 }
 
 function route(a,b){
@@ -231,7 +235,7 @@ tabsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.d
 const svg=$('#map');
 const TYPEFILL=t=>`var(--t-${t==='place'?'service':t})`;
 function lines(text,max,n){const L=[];let cur='';for(const w of text.split(' ')){const t=cur?cur+' '+w:w;if(t.length>max&&cur){L.push(cur);cur=w}else cur=t}L.push(cur);if(L.length>n){L.length=n;L[n-1]=L[n-1].slice(0,max-1)+'…'}return L.map(l=>l.length>max?l.slice(0,max-1)+'…':l)}
-const SITE={x:-14,y:-160,w:196,h:278};
+const SITE={x:-12,y:-116,w:222,h:256};
 const bldBox=bid=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const b of BLD[bid].blocks){const p=toXZ(b,b.a0,b.c0),q2=toXZ(b,b.a1,b.c1);x0=Math.min(x0,p.x,q2.x);x1=Math.max(x1,p.x,q2.x);z0=Math.min(z0,p.z,q2.z);z1=Math.max(z1,p.z,q2.z)}return [x0,z0,x1,z1]};
 V2={
   anim:false,pts:null,w:null,vb:{...SITE},
@@ -254,17 +258,21 @@ V2={
   floor(){return S.view==='all'?1:S.view},
   draw(){
     const fl=this.floor();
-    let h=`<rect class="gnd" x="-40" y="-200" width="260" height="340"/>`;
-    h+=`<rect class="road" x="164" y="-200" width="14" height="340"/><rect class="road" x="-40" y="-200" width="24" height="340" opacity=".55"/>`;
-    h+=`<rect class="lot" x="128" y="16" width="32" height="40"/><rect class="site" x="108" y="74" width="52" height="36"/><text class="pl" x="134" y="93">Dormitory (under construction)</text>`;
-    h+=`<g transform="translate(82 -112) rotate(-23)"><ellipse class="track" rx="68" ry="34"/><rect class="pitch" x="-46" y="-20" width="40" height="40"/><rect class="pitch" x="-2" y="-20" width="40" height="40"/><rect class="court" x="42" y="-12" width="14" height="24"/></g><text class="pl" x="82" y="-108">Stadium</text>`;
-    h+=`<polyline class="fence" points="163,-10 163,112 -8,112 -8,-152 163,-152 163,-18"/>`;
+    const ST=GEO.STADIUM;
+    let h=`<rect class="gnd" x="-60" y="-160" width="320" height="340"/>`;
+    h+=`<rect class="road" x="-60" y="106" width="320" height="26"/><text class="pl rd" x="40" y="121">Prospekt Babura</text>`;
+    h+=`<rect class="road" x="105" y="-38" width="10" height="144"/><rect class="road" x="-8" y="-38" width="136" height="6" opacity=".7"/><rect class="road" x="121" y="-104" width="6" height="70" opacity=".7"/>`;
+    h+=`<rect class="road" x="115" y="70" width="83" height="8" opacity=".7"/><rect class="road" x="-8" y="52" width="118" height="7" opacity=".7"/><rect class="road" x="-8" y="-38" width="7" height="97" opacity=".7"/><rect class="road" x="115" y="13" width="59" height="5" opacity=".6"/><rect class="road" x="168" y="-12" width="5" height="30" opacity=".6"/>`;
+    h+=`<rect class="lot" x="118" y="63" width="76" height="19"/>`;
+    h+=`<rect class="grass" x="131" y="-20" width="41" height="32"/><rect class="grass" x="66" y="-20" width="22" height="20"/>${[[12,22],[34,46],[58,71]].map(([a,b])=>`<rect class="grass" x="${a}" y="13" width="${b-a}" height="35"/>`).join('')}`;
+    h+=`<g transform="translate(${ST.x} ${ST.z}) rotate(${ST.rot})"><ellipse class="track" rx="${ST.rx}" ry="${ST.rz}"/><rect class="pitch" x="-36" y="-17" width="30" height="34"/><rect class="pitch" x="-3" y="-17" width="30" height="34"/><rect class="court" x="31" y="-8" width="10" height="16"/></g><text class="pl" x="${ST.x}" y="${ST.z-ST.rz-4}">Stadium · Arena Narkhoz</text>`;
+    h+=`<polyline class="fence" points="99,104 -10,104 -10,-40 120,-40 120,-106 142,-106 142,-26 192,-26 192,104 108,104"/>`;
     for(const blk of BLOCKS){
       const p0=toXZ(blk,blk.a0,blk.c0),p1=toXZ(blk,blk.a1,blk.c1);
       const x=Math.min(p0.x,p1.x),z=Math.min(p0.z,p1.z),w=Math.abs(p1.x-p0.x),d=Math.abs(p1.z-p0.z);
       const has=!blk.closed&&fl<=blk.floors;
-      h+=`<rect class="${has?'slab':'roof'} bk" x="${x-.4}" y="${z-.4}" width="${w+.8}" height="${d+.8}" data-b="${blk.b}"/>`;
-      if(!has)continue;
+      h+=`<rect class="${has?'slab':(BLD[blk.b].site?'site':'roof')} bk" x="${x-.4}" y="${z-.4}" width="${w+.8}" height="${d+.8}" data-b="${blk.b}"/>`;
+      if(!has){if(blk.closed){const c=toXZ(blk,(blk.a0+blk.a1)/2,(blk.c0+blk.c1)/2);h+=`<text class="pl" x="${c.x}" y="${c.z+1}">${esc(BLD[blk.b].site?BLD[blk.b].name:blk.label)}</text>`}continue}
       if(!blk.open){const mid=(blk.c0+blk.c1)/2,q0=toXZ(blk,blk.a0,mid-CW/2),q1=toXZ(blk,blk.a1,mid+CW/2);h+=`<rect class="cor" x="${Math.min(q0.x,q1.x)}" y="${Math.min(q0.z,q1.z)}" width="${Math.abs(q1.x-q0.x)}" height="${Math.abs(q1.z-q0.z)}"/>`}
       for(const s of SLOTS.filter(s=>s.blk===blk&&s.f===fl)){
         const a=toXZ(blk,s.a0,s.c0),b=toXZ(blk,s.a1,s.c1),sx=Math.min(a.x,b.x),sz=Math.min(a.z,b.z),sw=Math.abs(b.x-a.x),sd=Math.abs(b.z-a.z);
@@ -281,8 +289,8 @@ V2={
         }else h+=`<rect class="cor" x="${sx}" y="${sz}" width="${sw}" height="${sd}"/>`;
       }
     }
-    for(const k in BLD){const B=BLD[k],[x0,z0,x1]=bldBox(k);h+=`<text class="bn" x="${(x0+x1)/2}" y="${z0-2}" data-b="${k}">${esc(k==='eco'?B.name:B.short)}</text>`}
-    h+=`<text class="pl" x="171" y="-17">Main gate</text>`;
+    for(const k in BLD){const B=BLD[k],[x0,z0,x1,z1]=bldBox(k);if(B.closed)continue;h+=`<text class="bn" x="${(x0+x1)/2}" y="${z0-2}" data-b="${k}">${esc(k==='eco'?B.name:B.short)}</text>`}
+    h+=`<g class="gt"><circle cx="${GEO.GATE.x}" cy="${GEO.GATE.z}" r="1.4"/><text class="pl" x="${GEO.GATE.x}" y="${GEO.GATE.z+6}">Main gate</text></g>`;
     this.pts=null;
     if(S.path){
       let d='',pen=false,pf=null;const pts=[];

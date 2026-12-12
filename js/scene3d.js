@@ -283,16 +283,14 @@ window.ADTI_init3D = function (A) {
   /* ---------- one building at a time ---------- */
   const FLOORMAT = { class: 'floorWood', library: 'floorWood', hall: 'floorWood', office: 'floorCarpet', lab: 'floorVinyl', wc: 'floorTile', food: 'floorTile', service: 'floorTile' };
   const FLOORSCALE = { floorWood: 3, floorTile: 2.4, floorCarpet: 2, floorVinyl: 2 };
-  const wingSpans = BLOCKS.filter(b => b.wing).map(b => [b.c0, b.c1]);
   let CUR = null;   // { bid, root, fl: {f: group}, box, pick: [] }
 
   function gapsFor(blk, f, key) {
     const g = [];
-    if (blk.id === 'eS' && key === 'c1' && f <= 2) wingSpans.forEach(([s0, s1]) => g.push([s0, s1, 'open']));
+    for (const x of blk.anchors || []) if (x.k === 'wing' && (x.side === 'lo' ? 'c0' : 'c1') === key) { const w = BLOCKS.find(b => b.id === x.w); if (w && f <= w.floors) g.push([x.a0, x.a1, 'open']); }
     if (f === 1) {
-      for (const d of DOORS) if (d.blk === blk && (d.side === 'lo' ? 'c0' : 'c1') === key) g.push([d.a - 1.3, d.a + 1.3, 'door']);
+      for (const d of DOORS) if (d.blk === blk && d.side !== 'end' && (d.side === 'lo' ? 'c0' : 'c1') === key) g.push([d.a - 1.3, d.a + 1.3, 'door']);
       if (blk.id === 'eS' && key === 'a1') g.push([5.2, 7.8, 'door']);
-      if (blk.id === 'dm' && key === 'c1') g.push([102.7, 105.3, 'door']);
     }
     return g.sort((p, q) => p[0] - q[0]);
   }
@@ -355,7 +353,7 @@ window.ADTI_init3D = function (A) {
         const sb = f === 1 ? GY : y0 - .3, slabMat = f === 1 ? 'plinth' : 'slab';
         const slabAC = (a0, a1, c0, c1) => { const r = AC(blk, a0, a1, c0, c1); b.box(slabMat, r[0], r[1], sb, y0, r[2], r[3]); };
         const add = (k, r) => (rects[k] || (rects[k] = [])).push(r);
-        for (const key of ['c0', 'c1', 'a0', 'a1']) { if (blk.wing && key === 'a0') continue; outerWall(blk, f, key, b); }
+        for (const key of ['c0', 'c1', 'a0', 'a1']) { if ((blk.joins || []).includes(key)) continue; outerWall(blk, f, key, b); }
         if (blk.open) {
           slabAC(blk.a0, blk.a1, blk.c0, blk.c1);
           SLOTS.filter(s => s.blk === blk && s.f === f).forEach((s, i) => {
@@ -429,7 +427,7 @@ window.ADTI_init3D = function (A) {
       if (t < w) { x = bx0 + t; z = bz0 - 4; } else if (t < w + d) { x = bx1 + 4; z = bz0 + t - w; } else if (t < 2 * w + d) { x = bx1 - (t - w - d); z = bz1 + 4; } else { x = bx0 - 4; z = bz1 - (t - 2 * w - d); }
       tree(x + (tr() - .5) * 3, z + (tr() - .5) * 3, .85 + tr() * .35); }
     if (bid === 'eco') {
-      for (const [x0, x1] of [[13, 41], [55, 77], [91, 113]]) { flat(env, [[x0, x1, 15, 65.5]], GY + .02, 'grass', 4); for (let x = x0 + 3; x < x1 - 2; x += 7) for (let z = 19; z < 64; z += 8) tree(x + (tr() - .5) * 2, z + (tr() - .5) * 2, .8 + tr() * .3); }
+      for (const [x0, x1, z0, z1] of [[12, 22, 13, 48], [34, 46, 13, 48], [58, 71, 13, 48], [66, 88, -20, 0]]) { flat(env, [[x0, x1, z0 + 1, z1 - .5]], GY + .02, 'grass', 4); for (let x = x0 + 3; x < x1 - 2; x += 6) for (let z = z0 + 4; z < z1 - 2; z += 7) tree(x + (tr() - .5) * 2, z + (tr() - .5) * 2, .8 + tr() * .3); }
     }
     e.build(env);
     root.traverse(o => { if (o.isMesh) o.matrixAutoUpdate = o.matrixAutoUpdate; });
