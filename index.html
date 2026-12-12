@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ADTI Navigator</title>
+<meta name="claude:search" content="An interactive indoor navigation app for a four-floor university building, shown as a realistic white cutaway 3D model with glass facades, furnished rooms, trees, a plaza and a street, or as a 2D floor map. Pick a start and a room, and a dotted blue route climbs the stairs to a glowing teal destination with step-by-step directions. Like an indoor map or campus wayfinding app.">
+<meta name="description" content="Find any room in Andijan State Technical Institute in seconds: a 3D building map with step-by-step directions.">
+<meta name="theme-color" content="#2f5bff">
+<meta property="og:title" content="ADTI Navigator">
+<meta property="og:description" content="Find any room in Andijan State Technical Institute in seconds.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<section id="stage">
+  <svg id="map" role="img" aria-label="Floor map with the route drawn on it" preserveAspectRatio="xMidYMid meet"></svg>
+  <canvas id="c" hidden aria-label="3D model of the institute building with the route drawn on it"></canvas>
+  <div id="ov" hidden></div>
+  <div id="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Building map</div>
+  <div id="floors" role="group" aria-label="Floor">
+    <button data-v="all" aria-pressed="true">All</button>
+    <button data-v="4" aria-pressed="false">4</button>
+    <button data-v="3" aria-pressed="false">3</button>
+    <button data-v="2" aria-pressed="false">2</button>
+    <button data-v="1" aria-pressed="false">1</button>
+  </div>
+  <p id="status">Loading the 3D view…</p>
+  <div id="acts">
+    <button id="mode" class="btn" hidden>2D map</button>
+    <button id="reset" class="btn">Reset view</button>
+    <button id="walk" class="btn pri">Walk me there</button>
+  </div>
+  <p id="hint">Tap any room to go there</p>
+</section>
+
+<aside id="panel">
+  <header>
+    <h1>ADTI <span>Navigator</span></h1>
+    <p class="sub">Find any room in Andijan State Technical Institute in seconds.</p>
+    <p class="note">Prototype with a sample floor plan: the layout and rooms are placeholders until the real plans are added.</p>
+  </header>
+  <div class="card">
+    <div>
+      <div class="row"><label for="from">From</label></div>
+      <select id="from"></select>
+    </div>
+    <div>
+      <div class="row"><label for="q">To</label>
+        <button id="swap" type="button"><svg viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>Swap</button></div>
+      <input id="q" type="search" placeholder="Room number, office or place" autocomplete="off" aria-controls="res">
+      <div id="res" role="listbox" aria-label="Matching rooms"></div>
+    </div>
+  </div>
+  <div id="chips" aria-label="Quick destinations"></div>
+  <section id="sum" aria-live="polite"></section>
+  <ol id="steps"></ol>
+  <p class="foot">At the institute, a QR code at each entrance and corridor would open this page with the start already set. Try it: <a href="#from-208-to-101">start from room 208, go to Admissions</a>.</p>
+</aside>
+
+<script src="js/app.js"></script>
+</body>
+</html>
