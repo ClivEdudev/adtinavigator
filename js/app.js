@@ -5,7 +5,7 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const W=60,D=20,FLOORS=[1,2,3,4];
 
 /* fonts load without blocking the page */
-{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap';document.head.appendChild(l)}
+{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap';document.head.appendChild(l)}
 
 /* ---------- Sample floor plan: [slots, number, name, type, search words] ---------- */
 const ST=[1,'','West stairs','stairs'],SE=[1,'','East stairs','stairs'],WC=n=>[1,n,'Toilets','wc','hojatxona tualet wc restroom'],LR=n=>[1,n,'Lecture room','class'];
@@ -116,6 +116,7 @@ const S={from:'entrance',to:'312',view:'all',rf:null,path:null,steps:[]};
 const stage=$('#stage'),fromSel=$('#from'),q=$('#q'),res=$('#res'),walkBtn=$('#walk'),status=$('#status');
 const nodeOf=v=>v==='entrance'?'entrance':'c:'+v;
 let V=null,V3=null,mode='2d',chose2D=false;
+try{chose2D=localStorage.getItem('adti-view')==='2d'}catch(e){}
 
 function markStep(idx){
   let a=S.steps.findIndex(s=>s.end>idx);if(a<0)a=S.steps.length-1;
@@ -257,7 +258,7 @@ function switchMode(md){
   walkBtn.textContent='Walk me there';
   V.route();V.view(true);
 }
-$('#mode').addEventListener('click',()=>{chose2D=mode==='3d';switchMode(mode==='3d'?'2d':'3d')});
+$('#mode').addEventListener('click',()=>{chose2D=mode==='3d';try{chose2D?localStorage.setItem('adti-view','2d'):localStorage.removeItem('adti-view')}catch(e){}switchMode(mode==='3d'?'2d':'3d')});
 
 /* hash, e.g. #from-208-to-101 (what a QR code would open) */
 function readHash(){
@@ -313,7 +314,13 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('#res')&&e.targ
 addEventListener('hashchange',()=>{if(readHash())go()});
 
 readHash();
-V=V2;V2.on(true);
+/* loading screen: the 2D map is only shown if the 3D view can't load (or the visitor chose 2D) */
+const loader=$('#loader'),lbar=$('#lbar');
+const progress=p=>{lbar.style.width=p+'%'};
+function hideLoader(){if(!loader||loader.classList.contains('out'))return;loader.classList.add('out');setTimeout(()=>loader.hidden=true,500)}
+V=V2;
+const want3D=hasGL()&&!chose2D;
+if(!want3D){V2.on(true);hideLoader()}else V2.on(false);
 go(false);
 
 /* ---------- 3D view, loaded in the background ---------- */
@@ -329,15 +336,27 @@ function loadScript(src){
   });
 }
 const THREE_SRC=['vendor/three.min.js','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'];
+function fallback2D(msg){
+  status.textContent=msg;status.hidden=false;
+  if(mode!=='3d'){V2.on(true)}
+  hideLoader();
+}
 async function boot3D(){
-  if(!hasGL()){status.textContent='This device cannot show 3D, so the 2D map is shown.';return}
+  if(!hasGL()){status.textContent='This device cannot show 3D, so the 2D map is shown.';status.hidden=false;return}
+  progress(18);
   for(const u of THREE_SRC){if(window.THREE)break;try{await loadScript(u)}catch(e){}}
-  if(!window.THREE){status.textContent='The 3D view could not load on this connection, so the 2D map is shown.';return}
+  if(!window.THREE){fallback2D('The 3D view could not load on this connection, so the 2D map is shown.');return}
+  progress(55);
   for(const u of ['vendor/RoomEnvironment.js','https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js']){if(window.THREE.RoomEnvironment)break;try{await loadScript(u)}catch(e){}}
-  try{await loadScript('js/scene3d.js?v=6')}catch(e){status.textContent='The 3D view could not load, so the 2D map is shown.';return}
-  try{V3=window.ADTI_init3D(window.ADTI)}catch(e){console.error(e);status.textContent='3D view is not available on this device, so the 2D map is shown.';return}
+  progress(70);
+  try{await loadScript('js/scene3d.js?v=7')}catch(e){fallback2D('The 3D view could not load, so the 2D map is shown.');return}
+  progress(85);
+  await new Promise(r=>setTimeout(r,30));
+  try{V3=window.ADTI_init3D(window.ADTI)}catch(e){console.error(e);fallback2D('3D view is not available on this device, so the 2D map is shown.');return}
+  progress(100);
   status.hidden=true;$('#mode').hidden=false;
-  if(!chose2D)switchMode('3d');
+  if(!chose2D){switchMode('3d');requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(hideLoader,120)))}
 }
 boot3D();
+setTimeout(()=>{if(mode!=='3d'&&!chose2D&&hasGL())fallback2D('The 3D view is taking a while to load, so the 2D map is shown for now.')},20000);
 }

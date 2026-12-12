@@ -6,17 +6,18 @@
 <title>ADTI Navigator</title>
 <meta name="claude:search" content="An interactive indoor navigation app for a four-floor university building, shown as a realistic white cutaway 3D model with glass facades, furnished rooms, trees, a plaza and a street, or as a 2D floor map. Pick a start and a room, and a dotted blue route climbs the stairs to a glowing teal destination with step-by-step directions. Like an indoor map or campus wayfinding app.">
 <meta name="description" content="Find any room in Andijan State Technical Institute in seconds: a 3D building map with step-by-step directions.">
-<meta name="theme-color" content="#2f5bff">
+<meta name="theme-color" content="#121a2b">
 <meta property="og:title" content="ADTI Navigator">
 <meta property="og:description" content="Find any room in Andijan State Technical Institute in seconds.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="preload" href="vendor/three.min.js" as="script">
+<link rel="stylesheet" href="css/style.css?v=7">
 <script>try{var t=localStorage.getItem('adti-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
 <section id="stage">
-  <svg id="map" role="img" aria-label="Floor map with the route drawn on it" preserveAspectRatio="xMidYMid meet"></svg>
+  <svg id="map" style="display:none" role="img" aria-label="Floor map with the route drawn on it" preserveAspectRatio="xMidYMid meet"></svg>
   <canvas id="c" hidden aria-label="3D model of the institute building with the route drawn on it"></canvas>
   <div id="ov" hidden></div>
   <div id="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Building map</div>
@@ -27,13 +28,18 @@
     <button data-v="2" aria-pressed="false">2</button>
     <button data-v="1" aria-pressed="false">1</button>
   </div>
-  <p id="status">Loading the 3D view…</p>
+  <p id="status" hidden></p>
   <div id="acts">
     <button id="mode" class="btn" hidden>2D map</button>
     <button id="reset" class="btn">Reset view</button>
     <button id="walk" class="btn pri">Walk me there</button>
   </div>
-  <p id="hint">Tap any room to go there</p>
+  <p id="hint">Drag to rotate · scroll or pinch to zoom · tap any room to go there</p>
+  <div id="loader" role="status" aria-live="polite">
+    <svg class="lm" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 54h48M12 54V26l20-12 20 12v28M20 54V32M28 54V32M36 54V32M44 54V32M10 26h44"/></svg>
+    <p>Preparing the 3D campus</p>
+    <div class="bar"><i id="lbar"></i></div>
+  </div>
 </section>
 
 <aside id="panel">
@@ -62,6 +68,6 @@
   <p class="foot">At the institute, a QR code at each entrance and corridor would open this page with the start already set. Try it: <a href="#from-208-to-101">start from room 208, go to Admissions</a>.</p>
 </aside>
 
-<script src="js/app.js?v=6"></script>
+<script src="js/app.js?v=7"></script>
 </body>
 </html>

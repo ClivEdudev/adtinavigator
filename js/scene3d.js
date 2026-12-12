@@ -408,7 +408,7 @@ window.ADTI_init3D = function (A) {
     /* sign on the entrance canopy */
     const c = document.createElement('canvas'); c.width = 2048; c.height = 64;
     const x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, 2048, 64);
-    x.fillStyle = '#1d3790'; x.font = '700 40px Poppins, Inter, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = '#121a2b'; x.font = '700 40px "Source Serif 4", Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
     x.fillText('ANDIJAN STATE TECHNICAL INSTITUTE', 1024, 34);
     const st = new THREE.CanvasTexture(c); st.encoding = THREE.sRGBEncoding; st.anisotropy = maxAniso;
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(10, .31), new THREE.MeshStandardMaterial({ map: st, roughness: .6 }));
@@ -425,12 +425,12 @@ window.ADTI_init3D = function (A) {
     const t = new THREE.Mesh(new THREE.TorusGeometry(.36, .12, 10, 28), basic(0xffffff)); t.userData.c = new THREE.Vector3(0, 1.75, 0);
     s.castShadow = c.castShadow = true; g.add(s, c, t); faceRings.push(t); return g;
   }
-  const destPin = makePin(0x14b8a6), startPin = makePin(0x2563ff);
+  const destPin = makePin(0x14b8a6), startPin = makePin(0x1e2a44);
   const glowMat = basic(0x2dd4bf, { transparent: true, opacity: .22, depthWrite: false });
   const glow = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), glowMat); glow.renderOrder = 3;
   const edgeM = new THREE.LineBasicMaterial({ toneMapped: false }); edgeM.color.copy(lin(0x0fb5a0));
   glow.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), edgeM));
-  const walker = new THREE.Mesh(new THREE.SphereGeometry(.5, 24, 16), basic(0x2563ff));
+  const walker = new THREE.Mesh(new THREE.SphereGeometry(.5, 24, 16), basic(0xc9a24a));
   walker.add(new THREE.Mesh(new THREE.SphereGeometry(.64, 24, 16), basic(0xffffff, { side: THREE.BackSide })));
   walker.visible = false; scene.add(walker);
 
@@ -446,8 +446,8 @@ window.ADTI_init3D = function (A) {
 
   /* ---------- route ---------- */
   let RT = null;
-  const blueM = basic(0x2563ff), haloM = basic(0x6f9bff, { transparent: true, opacity: .25, depthWrite: false });
-  const ghostM = basic(0x1f5bff, { transparent: true, opacity: .85, depthTest: false, depthWrite: false });
+  const blueM = basic(0x2b54d4), haloM = basic(0x7f9be6, { transparent: true, opacity: .25, depthWrite: false });
+  const ghostM = basic(0x2b54d4, { transparent: true, opacity: .85, depthTest: false, depthWrite: false });
   const dashM = basic(0xffffff);
   const yF = f => yOf(f) + .35;
   function routePts(p) {
@@ -633,6 +633,7 @@ window.ADTI_init3D = function (A) {
     MAT.glass.color.copy(dk ? nightGlass : MAT.glass.userData.c);
     MAT.lampHead.emissiveIntensity = dk ? 2.4 : .25;
     MAT.screen.emissiveIntensity = dk ? 1.1 : .35;
+    blueM.color.copy(lin(dk ? 0x6d95ff : 0x2b54d4)); ghostM.color.copy(blueM.color); haloM.color.copy(lin(dk ? 0x9db5ff : 0x7f9be6));
   }
   applyTheme3D();
   new MutationObserver(applyTheme3D).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
