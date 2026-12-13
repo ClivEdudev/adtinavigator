@@ -1,5 +1,5 @@
 {
- "version": 4,
+ "version": 5,
  "note": "Made with the ADTI room details editor. Rooms and hours are sample values until the real ones are entered.",
  "hours": {
   "eco": {
@@ -561,7 +561,7 @@
    "floors": 2,
    "levels": {
     "1": {
-     "lo": [
+     "hi": [
       [
        {
         "num": "E1-109",
@@ -616,7 +616,7 @@
      ]
     },
     "2": {
-     "lo": [
+     "hi": [
       [
        {
         "num": "E1-209",
@@ -676,7 +676,7 @@
    "floors": 2,
    "levels": {
     "1": {
-     "lo": [
+     "hi": [
       [
        {
         "num": "E2-109",
@@ -731,7 +731,7 @@
      ]
     },
     "2": {
-     "lo": [
+     "hi": [
       [
        {
         "num": "E2-209",
@@ -791,7 +791,7 @@
    "floors": 2,
    "levels": {
     "1": {
-     "lo": [
+     "hi": [
       [
        {
         "num": "E3-109",
@@ -846,7 +846,7 @@
      ]
     },
     "2": {
-     "lo": [
+     "hi": [
       [
        {
         "num": "E3-209",
@@ -906,7 +906,7 @@
    "floors": 2,
    "levels": {
     "1": {
-     "lo": [
+     "hi": [
       [
        {
         "num": "E4-109",
@@ -961,7 +961,7 @@
      ]
     },
     "2": {
-     "lo": [
+     "hi": [
       [
        {
         "num": "E4-209",

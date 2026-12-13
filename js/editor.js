@@ -16,7 +16,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
 
 (async function boot() {
   if (!window.ADTI_GEO && !SAME) { try { await loadScript(MAIN + '/js/geo.js?d=' + new Date().toISOString().slice(0, 10)) } catch (e) { } }
-  if (!window.ADTI_GEO) { try { await loadScript('js/geo.js?v=12') } catch (e) { } }
+  if (!window.ADTI_GEO) { try { await loadScript('js/geo.js?v=13') } catch (e) { } }
   if (!window.ADTI_GEO) { $('#card').innerHTML = '<h2>The building shapes could not load</h2><p class="help">Check your connection and reload the page.</p>'; return; }
   init();
 })();
@@ -56,7 +56,7 @@ document.addEventListener('keydown', e => {
 
 /* ---------- keep the data in step with the floors and the fixed staircases ---------- */
 function normalize() {
-  D.blocks = D.blocks || {}; D.hours = D.hours || {}; D.version = Math.max(4, D.version || 0);
+  D.blocks = D.blocks || {}; D.hours = D.hours || {}; D.version = Math.max(5, D.version || 0);
   for (const b of HB) if (!D.hours[b]) D.hours[b] = clone(DEFAULT_HOURS);
   for (const blk of EDIT) {
     const B = D.blocks[blk.id] || (D.blocks[blk.id] = { floors: 1, levels: {} });
@@ -606,7 +606,7 @@ async function fetchPublished() { const r = await fetch(mainUrl('data/campus.jso
   try { const d = store.get(KEY); if (d) D = JSON.parse(d); } catch (e) { D = null; }
   try { PUB = await fetchPublished(); } catch (e) { PUB = null; }
   /* drafts made for the old campus layout (before version 3) are set aside, not mixed into the new buildings */
-  if (D && (D.version || 0) < 4 && PUB) { store.set(KEY + '-old', JSON.stringify(D)); D = null; store.del(DONE_KEY); store.del(POS_KEY); }
+  if (D && (D.version || 0) < 5 && PUB) { store.set(KEY + '-old', JSON.stringify(D)); D = null; store.del(DONE_KEY); store.del(POS_KEY); }
   if (!D) { if (!PUB) { card.innerHTML = `<h2>The room data could not load</h2><p class="help">The editor reads the rooms from ${esc(SAME ? 'this site' : MAIN)}. Check your connection and reload.</p>`; return; } D = clone(PUB); }
   try { done = new Set(JSON.parse(store.get(DONE_KEY) || '[]')); } catch (e) { done = new Set(); }
   normalize(); buildQ(); undoBtns();

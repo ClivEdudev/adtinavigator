@@ -5,7 +5,7 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-const VERSION='12';
+const VERSION='13';
 
 /* fonts load without blocking the page */
 {const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap';document.head.appendChild(l)}
@@ -230,11 +230,11 @@ function buildTabs(){
 function setTab(t,frame=true){
   S.tab=t;S.fb=t==='campus'?null:t;S.view='all';buildFloorButtons();
   tabsEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===t)));
-  const nv=t!=='campus'&&V3?V3:V2;
+  const nv=V3||V2;
   if(nv!==V){if(V)V.on(false);V=nv;V.on(true)}
   if(V===V3)V3.setBuilding(t);
   stage.classList.toggle('day',V===V3);
-  $('#hint').textContent=V===V3?'Drag to rotate · scroll or pinch to zoom · tap a room to go there':'Drag to move · scroll or pinch to zoom · tap a building or room';
+  $('#hint').textContent=V===V3?(t==='campus'?'Drag to rotate · scroll or pinch to zoom · tap a building to open it':'Drag to rotate · tap a room to go there · tap a faded building to open it'):'Drag to move · scroll or pinch to zoom · tap a building or room';
   walkBtn.textContent='Walk me there';
   V.route();V.view(frame);gpsShowMe();
 }
@@ -282,8 +282,8 @@ V2={
       const p0=toXZ(blk,blk.a0,blk.c0),p1=toXZ(blk,blk.a1,blk.c1);
       const x=Math.min(p0.x,p1.x),z=Math.min(p0.z,p1.z),w=Math.abs(p1.x-p0.x),d=Math.abs(p1.z-p0.z);
       const has=!blk.closed&&fl<=blk.floors;
-      h+=`<rect class="${has?'slab':(BLD[blk.b].site?'site':'roof')} bk" x="${x-.4}" y="${z-.4}" width="${w+.8}" height="${d+.8}" data-b="${blk.b}"/>`;
-      if(!has){if(blk.closed){const c=toXZ(blk,(blk.a0+blk.a1)/2,(blk.c0+blk.c1)/2);h+=`<text class="pl" x="${c.x}" y="${c.z+1}">${esc(BLD[blk.b].site?BLD[blk.b].name:blk.label)}</text>`}continue}
+      h+=`<rect class="${has?'slab':(blk.b==='ndorm'?'roofw':'roof')} bk" x="${x-.4}" y="${z-.4}" width="${w+.8}" height="${d+.8}" data-b="${blk.b}"/>`;
+      if(!has){if(blk.closed){const c=toXZ(blk,(blk.a0+blk.a1)/2,(blk.c0+blk.c1)/2);h+=`<text class="pl" x="${c.x}" y="${c.z+1}">${esc(blk.b==='ndorm'?'New dormitory (10 floors, not open yet)':blk.label)}</text>`}continue}
       if(!blk.open){const CR=GEO.corr(blk),q0=toXZ(blk,blk.a0,CR.c0),q1=toXZ(blk,blk.a1,CR.c1);h+=`<rect class="cor" x="${Math.min(q0.x,q1.x)}" y="${Math.min(q0.z,q1.z)}" width="${Math.abs(q1.x-q0.x)}" height="${Math.abs(q1.z-q0.z)}"/>`}
       for(const s of SLOTS.filter(s=>s.blk===blk&&s.f===fl)){
         const a=toXZ(blk,s.a0,s.c0),b=toXZ(blk,s.a1,s.c1),sx=Math.min(a.x,b.x),sz=Math.min(a.z,b.z),sw=Math.abs(b.x-a.x),sd=Math.abs(b.z-a.z);
@@ -565,7 +565,7 @@ async function boot3D(){
   progress(85);
   try{V3=window.ADTI_init3D(window.ADTI)}catch(e){console.error(e);return no3D('3D view is not available on this device, so buildings are shown as 2D plans.')}
   progress(100);
-  if(S.tab!=='campus'){setTab(S.tab);const d=byId[S.to];if(d&&d.b===S.tab)V3.enterSoon()}
+  setTab(S.tab);{const d=byId[S.to];if(S.tab!=='campus'&&d&&d.b===S.tab)V3.enterSoon()}
   requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(hideLoader,120)));
 }
 /* the separate editor site sends its draft here for a preview (only into this visitor's own tab) */
@@ -597,7 +597,7 @@ async function start(){
   buildCampus(data);
   progress(30);
   S.to=(R.find(r=>r.blk==='w3'&&r.f===2&&r.type==='hall')||R.find(r=>r.kind==='room')).id;
-  window.ADTI={S,R,N,E,byId,BLD,BLOCKS,SLOTS,STAIRS,DOORS,EX,CW,GPS,toXZ,stage,walkBtn,go,markStep,syncFloorButtons,esc,isDark,mode};
+  window.ADTI={S,R,N,E,byId,BLD,BLOCKS,SLOTS,STAIRS,DOORS,EX,CW,GPS,GEO_STADIUM:GEO.STADIUM,openTab:t=>{V.stop();guide(null);walkBtn.textContent='Walk me there';setTab(t)},toXZ,stage,walkBtn,go,markStep,syncFloorButtons,esc,isDark,mode};
   initPanel();buildTabs();
   readHash();
   V=V2;V2.on(true);

@@ -113,6 +113,17 @@ window.ADTI_init3D = function (A) {
         for (let k = 1; k < 3; k++) { x.beginPath(); x.moveTo(X, Y + k * 19); x.lineTo(X + 120, Y + k * 19); x.stroke(); }
       }
     }),
+    shell: canvasTex(256, 256, (x, n) => {
+      x.fillStyle = '#d7b67e'; x.fillRect(0, 0, n, n); noise(x, n, 1400, 'rgba(0,0,0,.05)', 'rgba(255,255,255,.06)');
+      x.fillStyle = '#efe4cb'; x.fillRect(56, 60, 144, 136); x.fillStyle = '#4c6075'; x.fillRect(64, 68, 128, 120);
+      x.fillStyle = 'rgba(255,255,255,.2)'; x.fillRect(64, 68, 128, 38); x.fillStyle = '#efe4cb'; x.fillRect(126, 68, 4, 120);
+      x.fillStyle = 'rgba(0,0,0,.1)'; x.fillRect(0, n - 8, n, 8);
+    }),
+    shellW: canvasTex(256, 256, (x, n) => {
+      x.fillStyle = '#f2f3f5'; x.fillRect(0, 0, n, n); x.fillStyle = '#a5acb5'; x.fillRect(0, 0, 30, n); x.fillRect(n - 30, 0, 30, n);
+      x.fillStyle = '#3d4a5a'; x.fillRect(58, 56, 140, 144); x.fillStyle = 'rgba(255,255,255,.22)'; x.fillRect(58, 56, 140, 48);
+      x.fillStyle = '#c8cdd4'; x.fillRect(0, n - 14, n, 14);
+    }),
     pitch: canvasTex(512, 512, (x, n) => {
       for (let i = 0; i < 10; i++) { x.fillStyle = i % 2 ? '#3f8f3a' : '#4a9c43'; x.fillRect(i * n / 10, 0, n / 10, n); }
       x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 5;
@@ -143,7 +154,7 @@ window.ADTI_init3D = function (A) {
   }
   const MAT = {
     wall: std(0xeceef1, { r: .92, e: .5 }), white: std(0xffffff, { r: .6, e: .6 }), slab: std(0xf1f3f5, { r: .8, e: .5 }), plinth: std(0xc9ccd1, { r: .9 }),
-    facade: std(0xe9dcc9, { r: .9, e: .5 }), cornice: std(0xf6f1e8, { r: .7 }), roof: std(0xffffff, { r: .8, map: TEX.roof }), skylight: std(0x2a3442, { r: .15, m: .4, e: 1.2 }),
+    facade: std(0xd9b880, { r: .9, e: .5 }), cornice: std(0xf6f1e8, { r: .7 }), roof: std(0xffffff, { r: .8, map: TEX.roof }), skylight: std(0x2a3442, { r: .15, m: .4, e: 1.2 }),
     frame: std(0x8e99a8, { r: .35, m: .6, e: 1 }), glass: std(0x9fc4ea, { r: .04, m: .1, t: .16, e: .7 }), pane: std(0x5f7f9f, { r: .05, m: .3, t: .72, e: 1 }),
     paneDark: std(0x4f6680, { r: .1, m: .3, e: 1 }),
     stair: std(0xe3e7ec, { r: .7 }), rail: std(0xbcd6ef, { r: .05, t: .22, e: .7 }), steel: std(0xb9c1cb, { r: .3, m: .8, e: 1 }),
@@ -161,8 +172,9 @@ window.ADTI_init3D = function (A) {
     floorWood: std(0xffffff, { r: .6, map: TEX.wood, e: .5 }), floorTile: std(0xffffff, { r: .35, map: TEX.tile, e: .6 }),
     floorCarpet: std(0xffffff, { r: 1, map: TEX.carpet }), floorVinyl: std(0xffffff, { r: .5, map: TEX.vinyl }),
     paving: std(0xffffff, { r: .95, map: TEX.paving }), yard: std(0xffffff, { r: .95, map: TEX.yard }), grass: std(0xffffff, { r: 1, map: TEX.grass }),
+    shell: std(0xffffff, { r: .85, map: TEX.shell, e: .5 }), shellW: std(0xffffff, { r: .7, map: TEX.shellW, e: .6 }),
     roofTile: std(0xffffff, { r: .78, map: TEX.roof }), roofMetal: std(0xffffff, { r: .5, m: .35, map: TEX.metal, e: .9 }),
-    roofFlat: std(0x9aa0a8, { r: .95 }), gable: std(0xe9dcc9, { r: .9, e: .5 }), solar: std(0xffffff, { r: .2, m: .45, map: TEX.solar, e: 1.2 }), gutter: std(0x6f767f, { r: .4, m: .6 }),
+    roofFlat: std(0x9aa0a8, { r: .95 }), gable: std(0xd9b880, { r: .9, e: .5 }), solar: std(0xffffff, { r: .2, m: .45, map: TEX.solar, e: 1.2 }), gutter: std(0x6f767f, { r: .4, m: .6 }),
     asphalt: std(0xffffff, { r: .95, map: TEX.asphalt }), dirt: std(0xffffff, { r: 1, map: TEX.dirt }), ground: std(0xb9c3cc, { r: 1 })
   };
   const NOCAST = new Set(['glass', 'pane', 'rail', 'rug', 'line', 'curb', 'mirror']);
@@ -431,20 +443,7 @@ window.ADTI_init3D = function (A) {
     const env = new THREE.Group(); root.add(env);
     const bx0 = box.min.x - 7, bx1 = box.max.x + 7, bz0 = box.min.z - 7, bz1 = box.max.z + 7;
     flat(env, [[bx0, bx1, bz0, bz1]], GY - .004, 'paving', 3.2);
-    flat(env, [[bx0 - 24, bx1 + 24, bz0 - 24, bz0], [bx0 - 24, bx1 + 24, bz1, bz1 + 24], [bx0 - 24, bx0, bz0, bz1], [bx1, bx1 + 24, bz0, bz1]], GY - .006, 'grass', 4);
-    const e = batch(), tr = rng(bid.length * 31 + 7), greens = [0x4f9d43, 0x5aae4c, 0x468f3c, 0x63b552, 0x3f8a39];
-    const inside = (x, z) => blocks.some(b => { const r = AC(b, b.a0, b.a1, b.c0, b.c1); return x > r[0] - 3 && x < r[1] + 3 && z > r[2] - 3 && z < r[3] + 3; });
-    const tree = (x, z, s) => { if (inside(x, z)) return; const i = Math.abs((x * 13 + z * 7) | 0);
-      e.add('cyl', 'trunk', x, GY + 1.1 * s, z, .4 * s, 2.2 * s, .4 * s);
-      e.add('crown', 'crown', x, GY + 3.4 * s, z, 3.8 * s, 3.3 * s, 3.8 * s, greens[i % 5], i);
-      e.add('crown', 'crown', x + .8 * s, GY + 4.3 * s, z - .5 * s, 2.6 * s, 2.4 * s, 2.6 * s, greens[(i + 2) % 5], i * 2); };
-    const per = 2 * ((bx1 - bx0) + (bz1 - bz0)), n = Math.min(40, Math.round(per / 14));
-    for (let k = 0; k < n; k++) { const t = k / n * per; let x, z; const w = bx1 - bx0, d = bz1 - bz0;
-      if (t < w) { x = bx0 + t; z = bz0 - 4; } else if (t < w + d) { x = bx1 + 4; z = bz0 + t - w; } else if (t < 2 * w + d) { x = bx1 - (t - w - d); z = bz1 + 4; } else { x = bx0 - 4; z = bz1 - (t - 2 * w - d); }
-      tree(x + (tr() - .5) * 3, z + (tr() - .5) * 3, .85 + tr() * .35); }
-    if (bid === 'eco') {
-      for (const [x0, x1, z0, z1] of [[12, 22, 13, 48], [34, 46, 13, 48], [58, 71, 13, 48], [66, 88, -20, 0]]) { flat(env, [[x0, x1, z0 + 1, z1 - .5]], GY + .02, 'grass', 4); for (let x = x0 + 3; x < x1 - 2; x += 6) for (let z = z0 + 4; z < z1 - 2; z += 7) tree(x + (tr() - .5) * 2, z + (tr() - .5) * 2, .8 + tr() * .3); }
-    }
+    const e = batch();
     e.build(env);
     const roof = buildRoof(bid, blocks); root.add(roof);
     const top = blocks.reduce((m, b) => Math.max(m, b.floors * EX + .35 + roofH(bid, b)), 0);
@@ -453,8 +452,76 @@ window.ADTI_init3D = function (A) {
     return { bid, root, fl, box, pick, roof, top, frost };
   }
 
+  /* ---------- other buildings: simple outside shells (real colours on the campus view, frosted around a building) ---------- */
+  const blurM = new THREE.MeshBasicMaterial({ toneMapped: false, transparent: true, opacity: .42, depthWrite: false }); blurM.color.copy(lin(0xffffff));
+  const blurRoofM = new THREE.MeshBasicMaterial({ toneMapped: false, transparent: true, opacity: .5, depthWrite: false, side: THREE.DoubleSide }); blurRoofM.color.copy(lin(0xe6e9ee));
+  function shellGeo(blocks) {
+    const pos = [], uv = [];
+    for (const blk of blocks) {
+      const h = blk.floors * EX + .35, [x0, x1, z0, z1] = AC(blk, blk.a0, blk.a1, blk.c0, blk.c1), y0 = GY;
+      const quad = (ax, az, bx, bz) => { const L = Math.hypot(bx - ax, bz - az) / 4, V0 = y0 / EX, V1 = h / EX; pos.push(ax, y0, az, bx, y0, bz, bx, h, bz, ax, y0, az, bx, h, bz, ax, h, az); uv.push(0, V0, L, V0, L, V1, 0, V0, L, V1, 0, V1); };
+      quad(x0, z1, x1, z1); quad(x1, z1, x1, z0); quad(x1, z0, x0, z0); quad(x0, z0, x0, z1);
+    }
+    return triGeo(pos, uv);
+  }
+  const bldTop = bid => BLOCKS.filter(b => b.b === bid).reduce((m, b) => Math.max(m, b.floors * EX + .35 + roofH(bid, b)), 0);
+  function bldCenter(bid) { const bb = BLOCKS.filter(b => b.b === bid); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const b of bb) { const r = AC(b, b.a0, b.a1, b.c0, b.c1); x0 = Math.min(x0, r[0]); x1 = Math.max(x1, r[1]); z0 = Math.min(z0, r[2]); z1 = Math.max(z1, r[3]); } return { x: (x0 + x1) / 2, z: (z0 + z1) / 2, x0, x1, z0, z1 }; }
+  function buildShell(bid, blur) {
+    const blocks = BLOCKS.filter(b => b.b === bid), g = new THREE.Group();
+    const wall = new THREE.Mesh(shellGeo(blocks), blur ? blurM : (bid === 'ndorm' ? MAT.shellW : MAT.shell));
+    wall.castShadow = wall.receiveShadow = !blur; wall.userData.bid = bid; wall.renderOrder = blur ? 5 : 0; g.add(wall);
+    const roof = buildRoof(bid, blocks);
+    roof.traverse(o => { if (o.isMesh) { o.userData.bid = bid; if (blur) { o.material = blurRoofM; o.castShadow = false; o.renderOrder = 5; } } });
+    g.add(roof);
+    return { g, pick: [wall, ...roof.children.filter(o => o.isMesh)] };
+  }
+  const blabEl = () => $('#blabs');
+  function makeLabels(bids) {
+    blabEl().innerHTML = '';
+    return bids.map(bid => {
+      const B = BLD[bid], el = document.createElement(B.closed ? 'div' : 'button'), c = bldCenter(bid);
+      el.className = 'bl' + (B.closed ? '' : ' tapbl'); el.textContent = bid === 'ndorm' ? 'New dormitory · not open yet' : (bid === 'eco' ? 'Economics' : B.short);
+      if (!B.closed) { el.type = 'button'; el.title = 'Open ' + B.name; el.addEventListener('click', () => A.openTab(bid)); }
+      blabEl().appendChild(el);
+      return { el, p: new THREE.Vector3(c.x, bldTop(bid) + 2.5, c.z) };
+    });
+  }
+  /* the whole campus ground: grass, roads, car park, stadium and trees */
+  function buildCampusGround() {
+    const g = new THREE.Group(), e = batch(), tr = rng(99), greens = [0x4f9d43, 0x5aae4c, 0x468f3c, 0x63b552, 0x3f8a39];
+    flat(g, [[-30, 215, -118, 104]], GY - .03, 'grass', 4);
+    const ROADS = [[-80, 300, 106, 132], [105, 115, -38, 106], [-8, 128, -38, -32], [121, 127, -104, -38], [115, 198, 70, 78], [-8, 105, 52, 59], [-8, -1, -38, 52], [115, 174, 13, 18], [168, 173, -12, 13]];
+    flat(g, ROADS, GY - .02, 'asphalt', 6);
+    flat(g, [[118, 194, 63, 70], [118, 194, 78, 82], [97, 105, 96, 106], [115, 122, 96, 106]], GY - .018, 'paving', 3.2);
+    const ST = A.GEO_STADIUM, rot = ST.rot * Math.PI / 180, sg = new THREE.Group(); sg.position.set(ST.x, GY - .01, ST.z); sg.rotation.y = -rot;
+    const ell = (rx, rz, mat, y) => { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 72).rotateX(-Math.PI / 2), MAT[mat]); m.scale.set(rx, 1, rz); m.position.y = y; m.receiveShadow = true; sg.add(m); };
+    ell(ST.rx + 3, ST.rz + 3, 'track', 0); ell(ST.rx - 3, ST.rz - 3, 'field', .01);
+    const pl = (x, z, w, d, mat) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), MAT[mat]); m.position.set(x, .02, z); m.receiveShadow = true; sg.add(m); };
+    pl(-21, 0, 30, 34, 'pitch'); pl(12, 0, 30, 34, 'pitch'); pl(36, 0, 10, 16, 'court');
+    g.add(sg);
+    const roadHit = (x, z) => ROADS.concat([[116, 196, 61, 84]]).some(([a, b, c, d]) => x > a - 2 && x < b + 2 && z > c - 2 && z < d + 2);
+    const bldHit = (x, z) => BLOCKS.some(b => { const r = AC(b, b.a0, b.a1, b.c0, b.c1); return x > r[0] - 6 && x < r[1] + 6 && z > r[2] - 6 && z < r[3] + 6; });
+    const stHit = (x, z) => { const dx = x - ST.x, dz = z - ST.z, c = Math.cos(rot), s2 = Math.sin(rot), u = dx * c + dz * s2, v = -dx * s2 + dz * c; return (u / (ST.rx + 6)) ** 2 + (v / (ST.rz + 6)) ** 2 < 1; };
+    for (let x = -26; x < 212; x += 8) for (let z = -114; z < 100; z += 8) {
+      const X = x + (tr() - .5) * 5, Z = z + (tr() - .5) * 5;
+      if (roadHit(X, Z) || bldHit(X, Z) || stHit(X, Z) || tr() < .35) continue;
+      const k = .8 + tr() * .4, i = Math.abs((X * 13 + Z * 7) | 0);
+      e.add('cyl', 'trunk', X, GY + 1.1 * k, Z, .4 * k, 2.2 * k, .4 * k);
+      e.add('crown', 'crown', X, GY + 3.4 * k, Z, 3.8 * k, 3.3 * k, 3.8 * k, greens[i % 5], i);
+      e.add('crown', 'crown', X + .8 * k, GY + 4.3 * k, Z - .5 * k, 2.6 * k, 2.4 * k, 2.6 * k, greens[(i + 2) % 5], i * 2);
+    }
+    e.build(g);
+    return g;
+  }
+  function buildCampus() {
+    const root = new THREE.Group(), pick = [];
+    for (const bid in BLD) { const sh = buildShell(bid, false); root.add(sh.g); pick.push(...sh.pick); }
+    const box = new THREE.Box3(new THREE.Vector3(-15, 0, -110), new THREE.Vector3(205, 36, 100));
+    return { bid: 'campus', root, fl: {}, box, pick: [], ctxPick: pick, roof: new THREE.Group(), top: 36, frost: {}, labels: makeLabels(Object.keys(BLD)) };
+  }
+
   /* ---------- outside: real roofs (red tiles on Economics, metal sheets elsewhere, solar panels where the satellite shows them) ---------- */
-  const ROOF = { eco: { mat: 'roofTile', solar: ['eS'] }, ibkt: { mat: 'roofMetal', solar: ['ib'] }, irc: { mat: 'roofMetal' }, acc: { mat: 'roofMetal' }, cafe: { flat: true } };
+  const ROOF = { eco: { mat: 'roofTile', solar: ['eS'] }, ibkt: { mat: 'roofMetal', solar: ['ib'] }, irc: { mat: 'roofMetal' }, acc: { mat: 'roofMetal' }, cafe: { flat: true }, dorm: { mat: 'roofMetal', solar: ['dm'] }, ndorm: { flat: true } };
   const ROOFM = ['roofTile', 'roofMetal', 'roofFlat', 'solar', 'gable', 'gutter'];
   const roofH = (bid, b) => (ROOF[bid] || {}).flat ? .3 : Math.min(4.2, (b.c1 - b.c0 + 1.2) * .28);
   function triGeo(pos, uv) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); return g; }
@@ -561,13 +628,20 @@ window.ADTI_init3D = function (A) {
   function setBuilding(bid) {
     if (CUR && CUR.bid === bid) return;
     if (CUR) { scene.remove(CUR.root); disposeTree(CUR.root); CUR = null; }
-    if (!BLD[bid] || BLD[bid].closed) return;
-    CUR = buildBuilding(bid); scene.add(CUR.root);
+    blabEl().innerHTML = '';
+    if (bid !== 'campus' && (!BLD[bid] || BLD[bid].closed)) return;
+    if (bid === 'campus') CUR = buildCampus();
+    else {
+      CUR = buildBuilding(bid); CUR.ctxPick = [];
+      for (const k in BLD) if (k !== bid) { const sh = buildShell(k, true); CUR.root.add(sh.g); CUR.ctxPick.push(...sh.pick); }
+      CUR.labels = makeLabels(Object.keys(BLD).filter(k => k !== bid));
+    }
+    scene.add(CUR.root); if (inout) inout.hidden = bid === 'campus';
     clearTimeout(MODE.enterT); MODE.inside = false; MODE.anim = null; for (const m of ROOFM) { MAT[m].opacity = 1; MAT[m].transparent = false; } updateInOut();
-    const c = CUR.box.getCenter(new THREE.Vector3()), sz = CUR.box.getSize(new THREE.Vector3()), r = Math.max(sz.x, sz.z) * .5 + 40;
+    const c = CUR.box.getCenter(new THREE.Vector3()), sz = CUR.box.getSize(new THREE.Vector3()), r = Math.max(sz.x, sz.z) * .5 + (bid === 'campus' ? 20 : 40);
     sun.target.position.copy(c); sun.position.set(c.x - 60, 140, c.z + 90);
     sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r; sc.far = 400; sc.updateProjectionMatrix();
-    O.t.copy(c); O.r = Math.max(sz.x, sz.z) * 2.6 + 40;
+    O.t.copy(c); O.r = bid === 'campus' ? 330 : Math.max(sz.x, sz.z) * 2.6 + 40;
   }
   const roomAt = (f, x, z) => R.find(r => r.b === (CUR && CUR.bid) && r.f === f && x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1);
 
@@ -588,12 +662,13 @@ window.ADTI_init3D = function (A) {
   glow.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), edgeM));
   const walker = new THREE.Group();
   {
-    const gold = std(0xc9a24a, { r: .4, em: 0xc9a24a, ei: .25 }), navy = std(0x121a2b, { r: .5 });
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(.34, .42, 1.15, 20), navy); body.position.y = .95;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(.3, 20, 14), gold); head.position.y = 1.8;
-    const nose = new THREE.Mesh(new THREE.ConeGeometry(.16, .36, 14), gold); nose.rotation.x = Math.PI / 2; nose.position.set(0, 1.12, .46);
-    const ring = new THREE.Mesh(new THREE.RingGeometry(.7, .95, 36).rotateX(-Math.PI / 2), basic(0xc9a24a, { transparent: true, opacity: .55, depthWrite: false })); ring.position.y = .06; ring.renderOrder = 7;
-    body.castShadow = head.castShadow = true; walker.add(body, head, nose, ring); walker.userData.ring = ring; walker.scale.setScalar(1.25);
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, .16, 48), basic(0xffffff)); disc.position.y = .1;
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(1, .1, 10, 56).rotateX(Math.PI / 2), basic(0x121a2b)); rim.position.y = .18;
+    const sh = new THREE.Shape(); sh.moveTo(0, .78); sh.lineTo(.56, -.52); sh.lineTo(0, -.25); sh.lineTo(-.56, -.52); sh.closePath();
+    const ag = new THREE.ExtrudeGeometry(sh, { depth: .12, bevelEnabled: false }).rotateX(Math.PI / 2);
+    const arrow = new THREE.Mesh(ag, basic(0xc9a24a)); arrow.position.y = .32;
+    const ring = new THREE.Mesh(new THREE.RingGeometry(1.15, 1.6, 48).rotateX(-Math.PI / 2), basic(0xc9a24a, { transparent: true, opacity: .35, depthWrite: false })); ring.position.y = .04; ring.renderOrder = 7;
+    disc.castShadow = true; walker.add(disc, rim, arrow, ring); walker.userData.ring = ring; walker.scale.setScalar(1.15);
   }
   walker.visible = false; scene.add(walker);
   /* the visitor's own position from GPS */
@@ -607,20 +682,22 @@ window.ADTI_init3D = function (A) {
 
 
 
-  ov.innerHTML = '<div class="dc" id="dc"></div><div class="sc" id="sc"></div><div id="rcs"></div>';
+  ov.innerHTML = '<div id="blabs"></div><div class="dc" id="dc"></div><div class="sc" id="sc"></div><div id="rcs"></div>';
   const dc = $('#dc'), scd = $('#sc'), rcs = $('#rcs'); let chips = [];
   const proj = new THREE.Vector3();
   function place(el, p) {
     proj.copy(p).project(cam);
     if (proj.z > 1 || proj.z < -1) { el.style.display = 'none'; return; }
-    el.style.display = ''; el.style.left = ((proj.x + 1) / 2 * cv.clientWidth) + 'px'; el.style.top = ((1 - proj.y) / 2 * cv.clientHeight) + 'px';
+    el.style.display = ''; el.style.left = Math.round((proj.x + 1) / 2 * cv.clientWidth) + 'px'; el.style.top = Math.round((1 - proj.y) / 2 * cv.clientHeight) + 'px';
   }
 
   /* ---------- route: only the part inside (and just outside) the building on screen ---------- */
   let RT = null;
-  const blueM = basic(0x2b54d4), haloM = basic(0x7f9be6, { transparent: true, opacity: .25, depthWrite: false });
-  const ghostM = basic(0x2b54d4, { transparent: true, opacity: .85, depthTest: false, depthWrite: false });
-  const dashM = basic(0xffffff);
+  ren.localClippingEnabled = true;
+  const clipP = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e4);
+  const blueM = basic(0x3e67d6, { transparent: true, opacity: .9, clippingPlanes: [clipP] }), haloM = basic(0x9fb4ee, { transparent: true, opacity: .18, depthWrite: false, clippingPlanes: [clipP] });
+  const ghostM = basic(0x3e67d6, { transparent: true, opacity: .12, depthTest: false, depthWrite: false, clippingPlanes: [clipP] });
+  const dashM = basic(0xffffff, { clippingPlanes: [clipP] });
   const isOut = n => n.t === 'out' || n.t === 'gate' || n.t === 'place';
   const yNode = n => isOut(n) ? GY + .45 : (n.f - 1) * EX + .35;
   function pointsFor(p, idx) {
@@ -652,7 +729,7 @@ window.ADTI_init3D = function (A) {
   function drawRoute() {
     clearRoute();
     if (!S.path || !CUR) return;
-    const p = S.path, bid = CUR.bid, inB = p.map(id => N[id].b === bid), keep = p.map((_, i) => inB[i] || (i > 0 && inB[i - 1]) || (i < p.length - 1 && inB[i + 1]));
+    const p = S.path, bid = CUR.bid, inB = p.map(id => bid === 'campus' ? (isOut(N[id]) || N[id].t === 'edoor') : N[id].b === bid), keep = p.map((_, i) => inB[i] || (i > 0 && inB[i - 1]) || (i < p.length - 1 && inB[i + 1]));
     const runsIdx = []; let curRun = null;
     keep.forEach((k, i) => { if (k) { if (!curRun) { curRun = []; runsIdx.push(curRun); } curRun.push(i); } else curRun = null; });
     const objs = [], runs = [];
@@ -663,9 +740,9 @@ window.ADTI_init3D = function (A) {
       const cp = new THREE.CurvePath();
       for (let i = 1; i < pts.length; i++) cp.add(new THREE.LineCurve3(pts[i - 1], pts[i]));
       const L = cp.getLength(), seg = Math.max(40, Math.ceil(L * 3));
-      const tube = new THREE.Mesh(new THREE.TubeGeometry(cp, seg, .24, 8, false), blueM);
-      const halo = new THREE.Mesh(new THREE.TubeGeometry(cp, seg, .5, 8, false), haloM); halo.renderOrder = 4;
-      const ghost = new THREE.Mesh(new THREE.TubeGeometry(cp, seg, .22, 8, false), ghostM); ghost.renderOrder = 9;
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(cp, seg, .15, 8, false), blueM); tube.renderOrder = 4;
+      const halo = new THREE.Mesh(new THREE.TubeGeometry(cp, seg, .34, 8, false), haloM); halo.renderOrder = 4;
+      const ghost = new THREE.Mesh(new THREE.TubeGeometry(cp, seg, .12, 8, false), ghostM); ghost.renderOrder = 9;
       const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + pts[i].distanceTo(pts[i - 1]));
       const nd = Math.max(1, Math.floor(L / .9));
       const dash = new THREE.InstancedMesh(GEO.box, dashM, nd); dash.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -675,20 +752,20 @@ window.ADTI_init3D = function (A) {
     if (!runs.length) return;
     let arrow = null;
     const lastRun = runs[runs.length - 1], a = lastRun.pts[lastRun.pts.length - 1], b = lastRun.pts[lastRun.pts.length - 2], dir = a.clone().sub(b).normalize();
-    if (N[p[p.length - 1]].b === bid) { arrow = new THREE.Mesh(new THREE.ConeGeometry(.5, 1.1, 20), blueM); arrow.position.copy(a).addScaledVector(dir, -1); arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); scene.add(arrow); objs.push(arrow); }
+    if (N[p[p.length - 1]].b === bid) { arrow = new THREE.Mesh(new THREE.ConeGeometry(.38, .9, 20), blueM); arrow.position.copy(a).addScaledVector(dir, -1); arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); scene.add(arrow); objs.push(arrow); }
     const total = runs.reduce((s, r) => s + r.L, 0);
     RT = { runs, objs, arrow, total, t: 0, born: performance.now() };
     setReveal(0);
   }
   const at = (run, s, out) => { const c = run.cum; let i = 1; while (i < c.length - 1 && c[i] < s) i++; const t = (s - c[i - 1]) / ((c[i] - c[i - 1]) || 1); out.lerpVectors(run.pts[i - 1], run.pts[i], Math.min(1, Math.max(0, t))); return i; };
-  const dmx = new THREE.Matrix4(), dq = new THREE.Quaternion(), dp = new THREE.Vector3(), dsc = new THREE.Vector3(.12, .08, .38), Z = new THREE.Vector3(0, 0, 1), dd = new THREE.Vector3();
+  const dmx = new THREE.Matrix4(), dq = new THREE.Quaternion(), dp = new THREE.Vector3(), dsc = new THREE.Vector3(.07, .05, .26), Z = new THREE.Vector3(0, 0, 1), dd = new THREE.Vector3();
   function updateDashes(now) {
     if (!RT || RT.t < 1) return;
-    const off = (now / 1000 * 1.8) % .9;
+    const off = (now / 1000 * 1.2) % .9;
     for (const run of RT.runs) {
       for (let k = 0; k < run.nd; k++) {
         const s = (k * .9 + off) % run.L, i = at(run, s, dp);
-        dd.copy(run.pts[i]).sub(run.pts[i - 1]).normalize(); dq.setFromUnitVectors(Z, dd); dp.y += .19;
+        dd.copy(run.pts[i]).sub(run.pts[i - 1]).normalize(); dq.setFromUnitVectors(Z, dd); dp.y += .13;
         dmx.compose(dp, dq, dsc); run.dash.setMatrixAt(k, dmx);
       }
       run.dash.instanceMatrix.needsUpdate = true;
@@ -737,8 +814,9 @@ window.ADTI_init3D = function (A) {
     if (CUR && down && ptrs.size === 1 && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6) {
       const rc = cv.getBoundingClientRect();
       ray.setFromCamera(new THREE.Vector2((e.clientX - rc.left) / rc.width * 2 - 1, -(e.clientY - rc.top) / rc.height * 2 + 1), cam);
-      const hit = ray.intersectObjects(CUR.pick.filter(shown), false)[0];
-      if (hit) { const r = roomAt(hit.object.userData.floor, hit.point.x, hit.point.z); if (r && r.id !== S.to) { S.to = r.id; setTimeout(go); } }
+      const hit = ray.intersectObjects(CUR.pick.filter(shown), false)[0], room = hit && roomAt(hit.object.userData.floor, hit.point.x, hit.point.z);
+      if (room) { if (room.id !== S.to) { S.to = room.id; setTimeout(go); } }
+      else { const h2 = ray.intersectObjects((CUR.ctxPick || []).filter(shown), false)[0], b = h2 && h2.object.userData.bid; if (b && BLD[b] && !BLD[b].closed && b !== CUR.bid) setTimeout(() => A.openTab(b)); }
     }
     ptrs.delete(e.pointerId); down = null; if (ptrs.size < 2) pinch = null;
   });
@@ -759,25 +837,31 @@ window.ADTI_init3D = function (A) {
     if (TW) { const k = Math.min(1, (now - TW.s) / TW.d), e = k < .5 ? 2 * k * k : 1 - ((-2 * k + 2) ** 2) / 2; O.t.lerpVectors(TW.t0, TW.t1, e); O.r = TW.r0 + (TW.r1 - TW.r0) * e; O.th = TW.a0 + (TW.a1 - TW.a0) * e; O.ph = TW.b0 + (TW.b1 - TW.b0) * e; if (k >= 1) TW = null; }
     if (RT && RT.t < 1) { RT.t = Math.min(1, (now - RT.born) / 1600); setReveal(RT.t); }
     animRoof(now);
-    if (me.visible) { const k = 1 + .08 * Math.sin(now / 300); me.children[0].scale.setScalar(k); if (WK.me && !WK.on && !TW) O.t.lerp(me.position, 1 - Math.exp(-dt * 3)); }
+    if (me.visible) { const k = 1 + .08 * Math.sin(now / 300); me.children[0].scale.setScalar(k); if (WK.me && !WK.on && !TW) O.t.lerp(me.position, 1 - Math.exp(-dt * 8)); }
     updateDashes(now);
     if (WK.on && RT) {
-      WK.s += dt * 8; let s = WK.s, run = null;
+      WK.s += dt * (MODE.inside ? 2.2 : 3.4); let s = WK.s, run = null;
       for (const r of RT.runs) { if (s <= r.L) { run = r; break; } s -= r.L; }
       if (!run) { run = RT.runs[RT.runs.length - 1]; s = run.L; WK.on = false; walkBtn.textContent = 'Walk again'; }
       const i = at(run, s, walker.position);
       const nd = N[S.path[run.ni[i - 1]]], indoor = nd && !isOut(nd) && nd.b === CUR.bid;
       if (indoor !== MODE.inside) setInside(indoor);
       if (indoor) { const fNow = Math.max(1, Math.min(BLD[CUR.bid].floors, Math.floor(walker.position.y / EX + .45) + 1)); if (S.view !== fNow) { S.view = fNow; syncFloorButtons(); applyVisibility(); refreshChips(); } }
-      const hx = run.pts[i].x - run.pts[i - 1].x, hz = run.pts[i].z - run.pts[i - 1].z;
-      if (Math.hypot(hx, hz) > .05) { walker.rotation.y = Math.atan2(hx, hz); if (WK.follow) { let th = Math.atan2(-hx, -hz); while (th - O.th > Math.PI) th -= 2 * Math.PI; while (O.th - th > Math.PI) th += 2 * Math.PI; O.th += (th - O.th) * (1 - Math.exp(-dt * 1.8)); } }
-      if (WK.follow) { const kk = 1 - Math.exp(-dt * 5); O.t.lerp(walker.position, kk); O.r += ((indoor ? 34 : 48) - O.r) * (1 - Math.exp(-dt * 1.5)); O.ph += ((indoor ? .5 : .78) - O.ph) * (1 - Math.exp(-dt * 1.5)); }
+      const hx = run.pts[i].x - run.pts[i - 1].x, hz = run.pts[i].z - run.pts[i - 1].z, segL = Math.hypot(hx, hz);
+      if (segL > .05) { let ty = Math.atan2(hx, hz); while (ty - walker.rotation.y > Math.PI) ty -= 2 * Math.PI; while (walker.rotation.y - ty > Math.PI) ty += 2 * Math.PI; walker.rotation.y += (ty - walker.rotation.y) * (1 - Math.exp(-dt * 10)); }
+      if (segL > 1.5) WK.head = Math.atan2(-hx, -hz);
+      if (WK.follow) {
+        if (WK.head != null) { let th = WK.head; while (th - O.th > Math.PI) th -= 2 * Math.PI; while (O.th - th > Math.PI) th += 2 * Math.PI; O.th += (th - O.th) * (1 - Math.exp(-dt * 2.2)); }
+        O.t.lerp(walker.position, 1 - Math.exp(-dt * 12));
+        O.r += ((indoor ? 26 : 40) - O.r) * (1 - Math.exp(-dt * 2)); O.ph += ((indoor ? .55 : .8) - O.ph) * (1 - Math.exp(-dt * 2));
+      }
+      for (const r2 of RT.runs) { if (r2 === run) { r2.tube.geometry.setDrawRange(Math.floor(s / r2.L * r2.seg) * 48, Infinity); r2.halo.geometry.setDrawRange(Math.floor(s / r2.L * r2.seg) * 48, Infinity); break; } r2.tube.visible = r2.halo.visible = r2.dash.visible = r2.ghost.visible = false; }
       walker.userData.ring.scale.setScalar(1 + .15 * Math.sin(now / 200));
       markStep(run.ni[i - 1]);
     }
     destPin.position.y = destPin.userData.y + Math.sin(now / 400) * .3;
     glowMat.opacity = .18 + .08 * Math.sin(now / 350);
-    applyCam();
+    applyCam(); cam.updateMatrixWorld();
     for (const t of faceRings) {
       if (!t.parent || !t.parent.parent) continue;
       t.parent.getWorldPosition(wp); tmp.copy(cam.position).sub(wp).normalize();
@@ -786,6 +870,7 @@ window.ADTI_init3D = function (A) {
     if (destPin.parent && shown(destPin)) { destPin.getWorldPosition(wp); wp.y += 3.6; place(dc, wp); } else dc.style.display = 'none';
     if (startPin.parent && shown(startPin)) { startPin.getWorldPosition(wp); wp.y += 3.6; place(scd, wp); } else scd.style.display = 'none';
     for (const c of chips) place(c.el, c.p);
+    if (CUR && CUR.labels) for (const c of CUR.labels) place(c.el, c.p);
     ren.render(scene, cam);
   }
   requestAnimationFrame(tick);
@@ -799,12 +884,12 @@ window.ADTI_init3D = function (A) {
       chips.push({ el, p: new THREE.Vector3(r.cx, (r.f - 1) * EX + IW + .4, r.cz) });
     }
   }
-  function applyVisibility() { if (!CUR) return; for (const f in CUR.fl) CUR.fl[f].visible = !MODE.inside || S.view === 'all' || +f <= S.view; }
+  function applyVisibility() { clipP.constant = MODE.inside && S.view !== 'all' ? (S.view - 1) * EX + IW + .4 : 1e4; if (!CUR) return; for (const f in CUR.fl) CUR.fl[f].visible = !MODE.inside || S.view === 'all' || +f <= S.view; }
 
   /* ---------- day / night (follows the page's light or dark theme) ---------- */
   for (const k in MAT) { const m = MAT[k]; m.userData.c = m.color.clone(); m.userData.e = m.envMapIntensity; }
   const EXT = ['paving', 'grass', 'hedge', 'crown', 'trunk', 'curb', 'line', 'lamp'];
-  const BLDM = ['wall', 'white', 'slab', 'plinth', 'frame', 'stair', 'facade', 'cornice'];
+  const BLDM = ['wall', 'white', 'slab', 'plinth', 'frame', 'stair', 'facade', 'cornice', 'shell', 'shellW'];
   const FLOORS_M = ['floorWood', 'floorTile', 'floorCarpet', 'floorVinyl'];
   const INTERIOR = ['wood', 'woodDark', 'top', 'fabric', 'fabric2', 'cab', 'book', 'leaf', 'pot', 'door', 'whiteboard', 'part', 'rug', 'dark'];
   const warm = lin(0xffd9a6), black = new THREE.Color(0);
@@ -825,10 +910,12 @@ window.ADTI_init3D = function (A) {
     MAT.pane.emissive.copy(dk ? lin(0xffc46e) : black); MAT.pane.emissiveIntensity = dk ? .8 : 0;
     MAT.screen.emissiveIntensity = dk ? 1.1 : .35;
     frostM.color.copy(lin(dk ? 0x111a2b : 0xf3f5f8)); frostM.opacity = dk ? .8 : .74;
+    blurM.color.copy(lin(dk ? 0x334058 : 0xffffff)); blurRoofM.color.copy(lin(dk ? 0x3a475f : 0xe6e9ee)); blurM.opacity = dk ? .5 : .42;
     for (const k of ['roofTile', 'roofMetal', 'roofFlat', 'solar', 'gable']) MAT[k].color.copy(MAT[k].userData.c).multiplyScalar(dk ? .5 : 1);
     blueM.color.copy(lin(dk ? 0x6d95ff : 0x2b54d4)); ghostM.color.copy(blueM.color); haloM.color.copy(lin(dk ? 0x9db5ff : 0x7f9be6));
   }
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000).rotateX(-Math.PI / 2), std(0xb9c3cc, { r: 1 })); ground.position.y = GY - .03; ground.receiveShadow = true; scene.add(ground);
+  scene.add(buildCampusGround());
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000).rotateX(-Math.PI / 2), std(0xb9c3cc, { r: 1 })); ground.position.y = GY - .08; ground.receiveShadow = true; scene.add(ground);
   applyTheme3D();
   new MutationObserver(applyTheme3D).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme3D);
@@ -850,12 +937,17 @@ window.ADTI_init3D = function (A) {
         destPin.position.set(d.cx, y0 + IW + 1.4, d.cz); destPin.userData.y = destPin.position.y; fg.add(destPin); placeDest();
         dc.innerHTML = `${esc(d.num ? d.num + (d.name !== 'Lecture room' ? ' · ' + d.name : '') : d.name)}<small>${esc(BLD[d.b].short + ' · floor ' + d.f)}</small>`;
       }
+      if (CUR.bid === 'campus' && d) {
+        const y = d.kind === 'room' ? bldTop(d.b) + 2.2 : GY + 1.2;
+        destPin.position.set(d.cx, y, d.cz); destPin.userData.y = y; CUR.root.add(destPin);
+        dc.innerHTML = `${esc(d.kind === 'room' ? (d.num ? d.num + (d.name !== 'Lecture room' ? ' · ' + d.name : '') : d.name) : d.name)}<small>${esc(d.kind === 'room' ? BLD[d.b].short + ' · floor ' + d.f : 'On the campus')}</small>`;
+      }
       drawRoute();
       if (RT) {
         const s = N[S.path[0]], first = RT.runs[0].pts[0];
         startPin.position.set(first.x, first.y - .35, first.z); startPin.userData.y = startPin.position.y;
         if (s.b === CUR.bid) { CUR.fl[s.f].add(startPin); scd.textContent = s.r ? (s.r.num || s.r.name) : 'Start'; }
-        else { CUR.root.add(startPin); scd.textContent = 'Enter here'; }
+        else { CUR.root.add(startPin); scd.textContent = CUR.bid === 'campus' ? (s.t === 'gate' ? 'Main gate' : s.r ? (s.r.num || s.r.name) : 'Start') : 'Enter here'; }
       }
       applyFrost(); updateInOut();
     },
@@ -877,6 +969,7 @@ window.ADTI_init3D = function (A) {
       if (RT.t < 1) { RT.t = 1; setReveal(1); }
       TW = null;
       if (!WK.paused) WK.s = 0;
+      if (!WK.paused) { for (const r2 of RT.runs) { r2.tube.visible = r2.halo.visible = r2.dash.visible = r2.ghost.visible = true; r2.tube.geometry.setDrawRange(0, Infinity); r2.halo.geometry.setDrawRange(0, Infinity); } const p0 = RT.runs[0].pts; WK.head = null; walker.rotation.y = Math.atan2(p0[1].x - p0[0].x, p0[1].z - p0[0].z); }
       WK.on = true; WK.paused = false; WK.follow = true; walker.visible = true; walkBtn.textContent = 'Walking…'; clearTimeout(MODE.enterT);
       const n0 = N[S.path[RT.runs[0].ni[0]]], in0 = n0 && !isOut(n0) && n0.b === CUR.bid;
       if (in0) { S.view = n0.f; syncFloorButtons(); } else { S.view = 'all'; syncFloorButtons(); }

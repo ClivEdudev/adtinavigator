@@ -14,7 +14,7 @@ window.ADTI_GEO = (function () {
     cafe: { name: 'Cafeteria', short: 'Cafeteria', uz: 'Oshxona', alias: 'oshxona stolovaya cafe canteen ovqat food' },
     acc: { name: 'Accounting building', short: 'Buxgalteriya', uz: 'Buxgalteriya', alias: 'buxgalteriya bugalteriya accounting kassa cashier tolov to\'lov kontrakt stipendiya scholarship' },
     dorm: { name: 'Student dormitory', short: 'Dormitory', uz: 'Talabalar turar joyi', closed: true, alias: 'yotoqxona dorm dormitory turar joy obshejitie ttj' },
-    ndorm: { name: 'New dormitory (under construction)', short: 'New dormitory', uz: 'Yangi talabalar turar joyi', closed: true, site: true, alias: 'yangi yotoqxona new dormitory qurilish' }
+    ndorm: { name: 'New dormitory (10 floors, not open to students yet)', short: 'New dormitory', uz: 'Yangi talabalar turar joyi', closed: true, alias: 'yangi yotoqxona new dormitory qurilish' }
   };
   const WINGS = [[0, 12], [22, 34], [46, 58], [71, 83]];
   const BLOCKS = [
@@ -28,8 +28,8 @@ window.ADTI_GEO = (function () {
         { side: 'lo', k: 'wing', w: 'nB', at: 'a1', a0: 88, a1: 99, name: 'Courtyard link 2 joins here' },
         ...WINGS.map(([x0, x1], i) => ({ side: 'hi', k: 'wing', w: 'w' + (i + 1), at: 'a0', a0: x0, a1: x1, name: 'Wing ' + (i + 1) + ' joins here' }))
       ] },
-    ...WINGS.map(([x0, x1], i) => ({ id: 'w' + (i + 1), b: 'eco', label: 'Wing ' + (i + 1), wing: i + 1, joins: ['a0'], axis: 'z', a0: 13, a1: 48, c0: x0, c1: x1, single: 'lo',
-      sides: { lo: 'west side (on your right as you walk in from the main corridor; the only side with rooms)', hi: 'east side (corridor only)' },
+    ...WINGS.map(([x0, x1], i) => ({ id: 'w' + (i + 1), b: 'eco', label: 'Wing ' + (i + 1), wing: i + 1, joins: ['a0'], axis: 'z', a0: 13, a1: 48, c0: x0, c1: x1, single: 'hi',
+      sides: { lo: 'west side (corridor only)', hi: 'east side (the only side with rooms; the corridor runs along the west side)' },
       start: 'where the wing meets the main corridor', anchors: [] })),
     { id: 'n1', b: 'eco', label: 'Courtyard link 1', wing: 5, joins: ['a0', 'a1'], axis: 'z', a0: -20, a1: 0, c0: 56, c1: 66,
       sides: { lo: 'north-west side (outside)', hi: 'south-east side (facing the courtyard)' },

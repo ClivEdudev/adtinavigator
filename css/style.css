@@ -213,3 +213,7 @@ select:focus,input:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 
 #acts{top:auto;bottom:16px}
 #hint{max-width:calc(100% - 560px)}
 @media(max-width:1100px){#hint{display:none}}
+/* building names over the 3D campus and the faded neighbours */
+.bl.tapbl{pointer-events:auto;cursor:pointer;font-size:13px;padding:5px 11px;min-height:30px}
+.bl.tapbl:hover{border-color:var(--gold);background:var(--card,var(--ov))}
+#map .roofw{fill:#eceef1;stroke:#9aa1aa;stroke-width:.4}
