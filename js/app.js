@@ -569,8 +569,9 @@ async function boot3D(){
   requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(hideLoader,120)));
 }
 /* the separate editor site sends its draft here for a preview (only into this visitor's own tab) */
-const EDITORS=[location.origin,'https://adtieditor.netlify.app','https://adtinavigator-editor.netlify.app'];
-const okEditor=o=>EDITORS.includes(o)||/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
+const EDITORS=[location.origin];
+/* the editor site on Cloudflare Pages (adtieditor.pages.dev, including its preview links) or the old Netlify address */
+const okEditor=o=>EDITORS.includes(o)||/^https:\/\/([a-z0-9-]+\.)?(adtieditor|adtinavigator-editor)\.(pages\.dev|netlify\.app)$/.test(o)||/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
 function draftFromEditor(){
   if(!window.opener)return Promise.resolve(null);
   return new Promise(done=>{

@@ -4,26 +4,19 @@ Indoor navigation for Andijan State Technical Institute: a 3D model of the build
 
 > The floor plan in this version is **sample data**. Replace it with the real rooms before launch (see "Adding the real floor plan" below).
 
-## Deploy to Netlify
+## Deploy to Cloudflare Pages
 
-The site is plain static files, so there's no build step.
+The site is plain files with no build step, so Cloudflare Pages serves it as it is.
 
-**Option 1: drag and drop (fastest)**
-1. Unzip this folder.
-2. Go to <https://app.netlify.com/drop>.
-3. Drag the whole `adti-navigator` folder onto the page. Netlify gives you a live link right away.
+**Option 1: from GitHub (updates itself on every push)**
+1. In the Cloudflare dashboard, open **Workers & Pages → Create → Pages → Connect to Git**.
+2. Pick the GitHub repository **ClivEdudev/adtinavigator** and name the project **adtinavigator**, so the address is `https://adtinavigator.pages.dev`.
+3. Build settings: framework preset **None**, build command empty, build output directory `/`. Save and deploy.
 
-**Option 2: GitHub (automatic updates)**
-1. Create a new GitHub repository and push this folder to it.
-2. In Netlify: **Add new site → Import an existing project → GitHub**, then pick the repository.
-3. Leave the build command empty and set the publish directory to `.` (both are already set in `netlify.toml`).
-4. Every push to the repository now redeploys the site.
+**Option 2: drag and drop**
+In **Workers & Pages → Create → Pages → Upload assets**, name the project and drop the whole folder.
 
-**Option 3: Netlify CLI**
-```bash
-npm install -g netlify-cli
-netlify deploy --prod --dir .
-```
+`_headers` sets caching, security headers and lets the editor site read the room data. `404.html` is used for unknown addresses.
 
 ## Files
 
@@ -38,7 +31,8 @@ netlify deploy --prod --dir .
 | `js/scene3d.js` | The 3D view of one building at a time, route drawing and camera |
 | `vendor/three.min.js` | three.js r128, bundled so the site doesn't depend on outside CDNs |
 | `vendor/RoomEnvironment.js` | Soft studio lighting and reflections for the 3D view |
-| `netlify.toml` | Netlify settings: no build, caching and security headers |
+| `_headers` | Cloudflare Pages settings: caching, security headers, data shared with the editor site |
+| `netlify.toml` | Old Netlify settings (not used on Cloudflare) |
 | `manifest.webmanifest`, `favicon.svg` | Lets phones add the site to the home screen |
 
 ## QR codes
@@ -46,9 +40,9 @@ netlify deploy --prod --dir .
 A link can set the start and destination, so a QR code at each entrance or corridor can open the page with the starting point already filled in:
 
 ```
-https://YOUR-SITE.netlify.app/#from-entrance
-https://YOUR-SITE.netlify.app/#from-r-e-208
-https://YOUR-SITE.netlify.app/#from-r-e-208-to-r-e-101
+https://adtinavigator.pages.dev/#from-entrance
+https://adtinavigator.pages.dev/#from-r-e-208
+https://adtinavigator.pages.dev/#from-r-e-208-to-r-e-101
 ```
 
 ## Campus layout
@@ -75,6 +69,6 @@ Time savers: paste a list, number a whole side, copy another floor with numbers 
 
 Visitors see the hours of offices, the library and the canteen when they pick one: "Open now · closes 17:30" or "Closed · opens Mon at 08:30", in Tashkent time.
 
-The separate editor site sends previews with `?preview=1`. The navigator only accepts them from the addresses in the `EDITORS` list in `js/app.js` (`adtieditor.netlify.app` and `adtinavigator-editor.netlify.app`). `netlify.toml` lets other sites read `data/campus.json` and `js/geo.js`.
+The separate editor site sends previews with `?preview=1`. The navigator only accepts them from the addresses in the `EDITORS` list in `js/app.js` (`adtieditor.pages.dev`, its preview links, and `adtinavigator-editor.pages.dev`). `_headers` lets other sites read `data/campus.json` and `js/geo.js`.
 
 All room data lives in `data/campus.json`; the building shapes and staircases are in `js/geo.js`. Rooms and hours in the sample data are placeholders until the real ones are entered.
